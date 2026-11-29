@@ -156,6 +156,7 @@ export type AgentLlmProviderConfigRequest = {
      */
     baseUrl?: string;
     modelId?: string;
+    priceOverrides?: Array<AgentModelPriceOverride>;
     primaryProviderId?: string;
     /**
      * Legacy single-provider selection. Use providers and primaryProviderId for multiple configurations.
@@ -212,6 +213,15 @@ export type AgentLlmProviderEntryRequest = {
 export type AgentModelCapabilities = {
     defaultEffort?: string;
     effortLevels: Array<string>;
+};
+
+export type AgentModelPriceOverride = {
+    cacheReadPrice?: number;
+    cacheWritePrice?: number;
+    inputPrice: number;
+    model: string;
+    outputPrice: number;
+    providerId: string;
 };
 
 export type AgentModelValidation = {
