@@ -3541,7 +3541,7 @@ export type EnvType = string;
  * (message + machine-readable code + trace_id, plus optional metadata).
  */
 export type ErrorResponse = {
-    code?: 'EXCEEDED_MAX_ROWS_TO_GROUP_BY' | 'SEMANTIC_INTELLIGENCE_DISABLED' | 'MONITOR_EVAL_FAILED' | 'MONITOR_VALIDATION_FAILED' | 'MONITOR_DUPLICATE_TITLE' | 'CONNECTED_APP_IN_USE' | 'VIEW_REVISION_CONFLICT' | 'CONNECTED_APP_ORPHANED_SECRET' | 'INVALID_ARGUMENT' | 'INVESTIGATION_EXISTS' | 'SYNC_TARGET_TAKEN' | 'TRIGGER_AT_CAPACITY' | 'TRIGGER_IN_COOLDOWN' | 'RUN_IDENTITY_REQUIRED' | 'INVESTIGATIONS_DISABLED' | 'INVESTIGATION_CLOSED' | 'FINDING_OUT_OF_SCOPE' | 'FINDING_RETRACTED' | 'NOT_AUTHOR' | 'INVESTIGATION_GRAMMAR' | 'EVIDENCE_REQUIRED' | 'REFUTE_REQUIRES_HYPOTHESIS' | 'HYPOTHESIS_REQUIRED';
+    code?: 'EXCEEDED_MAX_ROWS_TO_GROUP_BY' | 'SEMANTIC_INTELLIGENCE_DISABLED' | 'MONITOR_EVAL_FAILED' | 'MONITOR_VALIDATION_FAILED' | 'MONITOR_DUPLICATE_TITLE' | 'CONNECTED_APP_IN_USE' | 'VIEW_REVISION_CONFLICT' | 'PIPELINE_CONFIG_CONFLICT' | 'CONNECTED_APP_ORPHANED_SECRET' | 'INVALID_ARGUMENT' | 'INVESTIGATION_EXISTS' | 'SYNC_TARGET_TAKEN' | 'TRIGGER_AT_CAPACITY' | 'TRIGGER_IN_COOLDOWN' | 'RUN_IDENTITY_REQUIRED' | 'INVESTIGATIONS_DISABLED' | 'INVESTIGATION_CLOSED' | 'FINDING_OUT_OF_SCOPE' | 'FINDING_RETRACTED' | 'NOT_AUTHOR' | 'INVESTIGATION_GRAMMAR' | 'EVIDENCE_REQUIRED' | 'REFUTE_REQUIRES_HYPOTHESIS' | 'HYPOTHESIS_REQUIRED';
     details?: unknown;
     docs_url?: string;
     message?: string;
@@ -4699,6 +4699,7 @@ export type GoalsErrorBody = {
      * MONITOR_DUPLICATE_TITLE ErrCodeMonitorDuplicateTitle  ErrCodeMonitorDuplicateTitle: a monitor with this title already exists.  HTTP 409.
      * CONNECTED_APP_IN_USE ErrCodeConnectedAppInUse  ErrCodeConnectedAppInUse: a connected app or connector cannot be deleted  because notification routes or monitors still reference it. HTTP 409.
      * VIEW_REVISION_CONFLICT ErrCodeViewRevisionConflict  ErrCodeViewRevisionConflict: a view/dashboard update carried a  currentRevision that has since been superseded, so nothing was written.  The message names the revision that won and who wrote it. Clients branch  on this to offer reload/overwrite/save-as-new. Distinct from HTTP 404 on  the same endpoint, which means the view is gone. HTTP 409.
+     * PIPELINE_CONFIG_CONFLICT ErrCodePipelineConfigConflict  ErrCodePipelineConfigConflict: a pipeline save carried a base_uuid that is  no longer the pipeline's latest version, so nothing was written. Clients  offer reload/overwrite. HTTP 409.
      * CONNECTED_APP_ORPHANED_SECRET ErrCodeConnectedAppOrphanedSecret  ErrCodeConnectedAppOrphanedSecret: a connected app's usage could not be  checked because its backing secret no longer exists (deleted out-of-band),  so a provider-disable/delete guard fails closed on the corruption. Distinct  from CONNECTED_APP_IN_USE (also HTTP 409) so clients can tell "still  referenced, expected" apart from "corrupted, needs cleanup". HTTP 409.
      * INVALID_ARGUMENT ErrCodeInvalidArgument  ErrCodeInvalidArgument: a request parameter is malformed or outside its  allowed values.
      * INVESTIGATION_EXISTS ErrCodeInvestigationExists  ErrCodeInvestigationExists: an investigation root was opened for an issue  that already has an open root; details.investigationId names the root to  join. HTTP 409.
@@ -4716,7 +4717,7 @@ export type GoalsErrorBody = {
      * REFUTE_REQUIRES_HYPOTHESIS ErrCodeRefuteRequiresHypothesis  ErrCodeRefuteRequiresHypothesis: a refute proposal targets a question;  only hypotheses are refuted. HTTP 400.
      * HYPOTHESIS_REQUIRED ErrCodeHypothesisRequired  ErrCodeHypothesisRequired: a resolve proposal on a root question has no  settled (supported or refuted) hypothesis child; a person deciding  directly is exempt. HTTP 409.
      */
-    code?: 'EXCEEDED_MAX_ROWS_TO_GROUP_BY' | 'SEMANTIC_INTELLIGENCE_DISABLED' | 'MONITOR_EVAL_FAILED' | 'MONITOR_VALIDATION_FAILED' | 'MONITOR_DUPLICATE_TITLE' | 'CONNECTED_APP_IN_USE' | 'VIEW_REVISION_CONFLICT' | 'CONNECTED_APP_ORPHANED_SECRET' | 'INVALID_ARGUMENT' | 'INVESTIGATION_EXISTS' | 'SYNC_TARGET_TAKEN' | 'TRIGGER_AT_CAPACITY' | 'TRIGGER_IN_COOLDOWN' | 'RUN_IDENTITY_REQUIRED' | 'INVESTIGATIONS_DISABLED' | 'INVESTIGATION_CLOSED' | 'FINDING_OUT_OF_SCOPE' | 'FINDING_RETRACTED' | 'NOT_AUTHOR' | 'INVESTIGATION_GRAMMAR' | 'EVIDENCE_REQUIRED' | 'REFUTE_REQUIRES_HYPOTHESIS' | 'HYPOTHESIS_REQUIRED';
+    code?: 'EXCEEDED_MAX_ROWS_TO_GROUP_BY' | 'SEMANTIC_INTELLIGENCE_DISABLED' | 'MONITOR_EVAL_FAILED' | 'MONITOR_VALIDATION_FAILED' | 'MONITOR_DUPLICATE_TITLE' | 'CONNECTED_APP_IN_USE' | 'VIEW_REVISION_CONFLICT' | 'PIPELINE_CONFIG_CONFLICT' | 'CONNECTED_APP_ORPHANED_SECRET' | 'INVALID_ARGUMENT' | 'INVESTIGATION_EXISTS' | 'SYNC_TARGET_TAKEN' | 'TRIGGER_AT_CAPACITY' | 'TRIGGER_IN_COOLDOWN' | 'RUN_IDENTITY_REQUIRED' | 'INVESTIGATIONS_DISABLED' | 'INVESTIGATION_CLOSED' | 'FINDING_OUT_OF_SCOPE' | 'FINDING_RETRACTED' | 'NOT_AUTHOR' | 'INVESTIGATION_GRAMMAR' | 'EVIDENCE_REQUIRED' | 'REFUTE_REQUIRES_HYPOTHESIS' | 'HYPOTHESIS_REQUIRED';
     /**
      * Human-readable error message.
      */
@@ -8065,6 +8066,35 @@ export type PinnedResource = {
     pinOrder?: number;
     resourceType?: string;
     resourceUuid?: string;
+};
+
+export type PipelineConfig = {
+    created_by?: string;
+    created_timestamp?: string;
+    uuid?: string;
+    value?: string;
+};
+
+/**
+ * PipelineConfigRevision is one saved version of a pipeline. An empty value is a delete.
+ */
+export type PipelineConfigRevision = {
+    created_by?: string;
+    created_timestamp?: string;
+    /**
+     * Counts the pipeline's saved versions from 1, oldest first.
+     */
+    revision_number?: number;
+    uuid?: string;
+    value?: string;
+};
+
+/**
+ * PipelineConfigRevisions is a page of a pipeline's saved versions, newest first.
+ */
+export type PipelineConfigRevisions = {
+    has_next_page?: boolean;
+    revisions?: Array<PipelineConfigRevision>;
 };
 
 /**
@@ -12205,6 +12235,11 @@ export type WriteInvestigationTriggerRequest = {
  * CreateOrUpdateLogsPipelineConfigRequest defines the request structure for creating or updating a logs pipeline configuration
  */
 export type CreateUpdateLogsPipelineConfigRequest = {
+    /**
+     * The uuid of the version this save was made from. When set, the save is refused with 409
+     * PIPELINE_CONFIG_CONFLICT if the pipeline has been saved since.
+     */
+    base_uuid?: string;
     value?: string;
 };
 
@@ -12226,6 +12261,11 @@ export type CreateUpdateMetricsPipelineConfigRequest = {
  * CreateOrUpdateTracesPipelineConfigRequest defines the request structure for creating or updating a traces pipeline configuration
  */
 export type CreateUpdateTracesPipelineConfigRequest = {
+    /**
+     * The uuid of the version this save was made from. When set, the save is refused with 409
+     * PIPELINE_CONFIG_CONFLICT if the pipeline has been saved since.
+     */
+    base_uuid?: string;
     value?: string;
 };
 
@@ -15074,6 +15114,10 @@ export type CreateLogsPipelineConfigErrors = {
     /**
      * logsPipelineErrorResponse is used for error responses
      */
+    409: ErrorResponse;
+    /**
+     * logsPipelineErrorResponse is used for error responses
+     */
     500: ErrorResponse;
     /**
      * logsPipelineErrorResponse is used for error responses
@@ -15107,6 +15151,10 @@ export type UpdateLogsPipelineConfigErrors = {
      * logsPipelineErrorResponse is used for error responses
      */
     400: ErrorResponse;
+    /**
+     * logsPipelineErrorResponse is used for error responses
+     */
+    409: ErrorResponse;
     /**
      * logsPipelineErrorResponse is used for error responses
      */
@@ -15212,6 +15260,10 @@ export type CreateTracesPipelineConfigErrors = {
     /**
      * tracesPipelineErrorResponse is used for error responses
      */
+    409: ErrorResponse;
+    /**
+     * tracesPipelineErrorResponse is used for error responses
+     */
     500: ErrorResponse;
     /**
      * tracesPipelineErrorResponse is used for error responses
@@ -15245,6 +15297,10 @@ export type UpdateTracesPipelineConfigErrors = {
      * tracesPipelineErrorResponse is used for error responses
      */
     400: ErrorResponse;
+    /**
+     * tracesPipelineErrorResponse is used for error responses
+     */
+    409: ErrorResponse;
     /**
      * tracesPipelineErrorResponse is used for error responses
      */
