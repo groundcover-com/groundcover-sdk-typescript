@@ -4482,6 +4482,38 @@ export type GoalEvalValue = {
 };
 
 /**
+ * GoalFacetValue is one value of a field and the number of matching goals with it.
+ */
+export type GoalFacetValue = {
+    count: number;
+    /**
+     * Label is the current label of a subject_id value; other fields have none.
+     */
+    label?: string;
+    name: string;
+};
+
+/**
+ * GoalFacets maps each required field to its values, most goals first, then by
+ * name. Every required field is present; a field without values has an empty list.
+ */
+export type GoalFacets = {
+    [key: string]: Array<GoalFacetValue>;
+};
+
+/**
+ * firstSpanRequest names one goal version from the goal list.
+ */
+export type GoalFirstSpanRequest = {
+    conversationKey: string;
+    goalId: string;
+    /**
+     * GoalVersion is the row's goalVersion, a decimal version.
+     */
+    goalVersion: string;
+};
+
+/**
  * GoalListPage is one page and the cursor for the page after it.
  */
 export type GoalListPage = {
@@ -4573,6 +4605,15 @@ export type GoalRow = {
     timestamp: string;
     title: string;
     workloads: Array<string>;
+};
+
+/**
+ * goalSpan is the first span the goal was found in.
+ */
+export type GoalSpan = {
+    spanId: string;
+    spanTimestamp: string;
+    traceId: string;
 };
 
 /**
@@ -4684,7 +4725,44 @@ export type GoalsErrorBody = {
      * Trace ID of the request.
      */
     trace_id?: string;
-    type?: 'unavailable' | 'cursor_expired' | 'cursor_invalid';
+    type?: 'span_unavailable' | 'stale_snapshot' | 'unavailable' | 'cursor_expired' | 'cursor_invalid';
+};
+
+/**
+ * goalsFiltersRequest counts the values of each required field on the visible
+ * goals that match Sources and Query, with Query's conditions on that field
+ * removed. Sources filter every field in full, as in the sibling filters routes.
+ */
+export type GoalsFiltersRequest = {
+    /**
+     * End time of the request range
+     */
+    end: string;
+    /**
+     * LimitPerCategory is the number of values per field: 50 when 0, at most 50.
+     */
+    limitPerCategory?: number;
+    /**
+     * Query is the goal list's gcQL filter; pipes are not supported yet. Free text searches the goal title as the other search routes do: each word matches a whole word of the title and a quoted phrase must also appear in it, ignoring case; title is also a filter field, where title:"..." is an exact match and title:*word* a case-insensitive LIKE. Each other term names a known field (a goal field, a short judgment field such as outcome, or <evalKey>.<fieldKey>).
+     * A value of an enum or boolean Eval field must be one of its options.
+     * The goal time field is timestamp; _time is not accepted.
+     * The request window is [start, end): end is exclusive.
+     * The values of a field are counted without the query's conditions on that field, so an unselected value stays listed.
+     */
+    query?: string;
+    /**
+     * Required lists the fields to count, at most 20; only key is read. A field
+     * is one that goals/autocomplete suggests without a prefix.
+     */
+    required?: Array<Column>;
+    /**
+     * Page-level conditions, ANDed with query; same fields and rules as query.
+     */
+    sources?: Array<Condition>;
+    /**
+     * Start time of the request range
+     */
+    start: string;
 };
 
 /**
