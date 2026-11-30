@@ -9,6 +9,46 @@ export type Activation = {
     error?: string;
 };
 
+/**
+ * ActivityRequest names the database server whose live activity to collect.
+ */
+export type ActivityRequest = {
+    /**
+     * The cluster the caller sees the server from, such as the one a query ran in. Of several integrations on the
+     * server, one that runs there is preferred.
+     */
+    cluster: string;
+    /**
+     * The env the caller sees the server from. It picks between integrations the cluster does not tell apart.
+     */
+    env?: string;
+    /**
+     * Capture each session's query text, which can hold customer data. Without it, sessions carry no text.
+     */
+    include_query_text?: boolean;
+    /**
+     * The server's host, as its integration names it.
+     */
+    server_address: string;
+    /**
+     * PostgreSQL: defaults to 5432. ClickHouse: optional, and only picks between two integrations on the server.
+     */
+    server_port?: number;
+};
+
+/**
+ * ActivityResponse is an activity command's state. Result is set once the status is succeeded.
+ */
+export type ActivityResponse = {
+    /**
+     * Why the command failed, such as the agent not reaching the database.
+     */
+    error?: string;
+    id: string;
+    result?: PostgresActivitySnapshot;
+    status: 'pending' | 'running' | 'succeeded' | 'failed' | 'unsupported' | 'cancelled' | 'expired' | 'timed_out';
+};
+
 export type AddLabelConfig = {
     addLabel?: {
         [key: string]: string;
@@ -1684,6 +1724,18 @@ export type Column = {
 };
 
 /**
+ * CommandState is a command's place in fleet-manager's lifecycle.
+ */
+export type CommandState = {
+    /**
+     * Why the command failed, such as the agent not reaching the database.
+     */
+    error?: string;
+    id: string;
+    status: 'pending' | 'running' | 'succeeded' | 'failed' | 'unsupported' | 'cancelled' | 'expired' | 'timed_out';
+};
+
+/**
  * Condition specifies a search condition based on a column and filters.
  */
 export type Condition = {
@@ -3302,6 +3354,29 @@ export type DataSetAvailableBucket = {
 };
 
 /**
+ * DatabaseServer names a monitored database server the way the caller sees it: by address, from a cluster and env.
+ */
+export type DatabaseServer = {
+    /**
+     * The cluster the caller sees the server from, such as the one a query ran in. Of several integrations on the
+     * server, one that runs there is preferred.
+     */
+    cluster: string;
+    /**
+     * The env the caller sees the server from. It picks between integrations the cluster does not tell apart.
+     */
+    env?: string;
+    /**
+     * The server's host, as its integration names it.
+     */
+    server_address: string;
+    /**
+     * PostgreSQL: defaults to 5432. ClickHouse: optional, and only picks between two integrations on the server.
+     */
+    server_port?: number;
+};
+
+/**
  * Datasource identifies the query backend.
  */
 export type Datasource = string;
@@ -3519,7 +3594,7 @@ export type DropConfig = {
 export type Duration = number;
 
 /**
- * EffectiveFeaturePermissions contains role defaults with consolidated policy overrides applied.
+ * EffectiveFeaturePermissions is the most permissive level per feature across the member's policies.
  */
 export type EffectiveFeaturePermissions = {
     [key: string]: 'no_access' | 'view' | 'edit';
@@ -3919,7 +3994,8 @@ export type ExplainDbError = {
  */
 export type ExplainRequest = {
     /**
-     * The cluster the query came from. Of several integrations on the server, one that runs there is preferred.
+     * The cluster the caller sees the server from, such as the one a query ran in. Of several integrations on the
+     * server, one that runs there is preferred.
      */
     cluster: string;
     /**
@@ -3927,7 +4003,7 @@ export type ExplainRequest = {
      */
     db_name?: string;
     /**
-     * The env the query came from. It picks between integrations the cluster does not tell apart.
+     * The env the caller sees the server from. It picks between integrations the cluster does not tell apart.
      */
     env?: string;
     /**
@@ -3946,7 +4022,7 @@ export type ExplainRequest = {
  */
 export type ExplainResponse = {
     /**
-     * Why the command failed, when the agent could not ask the database.
+     * Why the command failed, such as the agent not reaching the database.
      */
     error?: string;
     id: string;
@@ -8044,7 +8120,7 @@ export type PatternParamDistributionValue = {
 };
 
 /**
- * Permissions contains explicit overrides only; a missing feature uses role authorization.
+ * Permissions on a policy contains explicit overrides only; a missing feature uses the role default.
  */
 export type Permissions = {
     [key: string]: 'no_access' | 'view' | 'edit';
@@ -8183,6 +8259,79 @@ export type PositiveNoDataBucket = {
     by_reason?: OrderedReasons;
     count?: number;
     pct?: number;
+};
+
+/**
+ * PostgresActivitySession is one backend of pg_stat_activity. Null fields are null in pg_stat_activity.
+ */
+export type PostgresActivitySession = {
+    application_name?: string | null;
+    backend_start?: string | null;
+    /**
+     * The distinct PIDs that directly block this session, including ones without details here. Empty when no
+     * blocker was seen; absent for a lock waiter whose blockers were not looked up.
+     */
+    blocked_by?: Array<number>;
+    client_address?: string | null;
+    /**
+     * The client's reverse DNS name, which PostgreSQL looks up only with log_hostname on.
+     */
+    client_hostname?: string | null;
+    database?: string | null;
+    database_oid?: number | null;
+    /**
+     * PostgreSQL's signed 64-bit query_id in decimal, as DB Query Stats keeps it. Null before PostgreSQL 14 or
+     * with compute_query_id off.
+     */
+    native_query_id?: string | null;
+    pid: number;
+    query_start?: string | null;
+    /**
+     * The text PostgreSQL shows, possibly with placeholders, cut at 5120 characters and at the server's
+     * track_activity_query_size. Only when the request asked for it.
+     */
+    query_text?: string;
+    /**
+     * current: the statement an active session runs. last: the last statement of any other session; on an idle
+     * blocker it need not be the one that took the lock.
+     */
+    query_text_kind?: 'current' | 'last';
+    /**
+     * One session lifetime across snapshots: a UUID derived from pid and backend_start, as PostgreSQL reuses PIDs.
+     * Null without backend_start.
+     */
+    run_id?: string | null;
+    /**
+     * Such as active, idle in transaction or idle in transaction (aborted).
+     */
+    state?: string | null;
+    state_change?: string | null;
+    user?: string | null;
+    user_oid?: number | null;
+    wait_event?: string | null;
+    wait_event_type?: string | null;
+    xact_start?: string | null;
+};
+
+/**
+ * PostgresActivitySnapshot is the server's activity at one moment, read from pg_stat_activity, or the error the
+ * database returned instead. With db_error, it holds nothing else.
+ */
+export type PostgresActivitySnapshot = {
+    /**
+     * When the database read the activity, by its own clock. Set unless db_error is.
+     */
+    collected_at?: string;
+    db_error?: ExplainDbError;
+    /**
+     * The sessions active, idle in a transaction or blocking one, blockers and lock waiters first. A list, empty
+     * when there are none, unless db_error is set.
+     */
+    sessions?: Array<PostgresActivitySession>;
+    /**
+     * Sessions were left out past the snapshot's row or size bound. Absent when none were.
+     */
+    truncated?: boolean;
 };
 
 /**
@@ -8664,7 +8813,7 @@ export type RevisionEntry = {
 };
 
 /**
- * RoleDefaults are form presets; backend configuration and legacy checks still determine inherited access.
+ * RoleDefaults is the access a policy's role grants when the policy has no override for the feature.
  */
 export type RoleDefaults = {
     [key: string]: 'no_access' | 'view' | 'edit';
