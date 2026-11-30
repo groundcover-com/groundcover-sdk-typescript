@@ -3931,11 +3931,11 @@ export type ExplainRequest = {
      */
     env?: string;
     /**
-     * The server's host, as its PostgreSQL integration names it.
+     * The server's host, as its integration names it.
      */
     server_address: string;
     /**
-     * Defaults to 5432.
+     * PostgreSQL: defaults to 5432. ClickHouse: optional, and only picks between two integrations on the server.
      */
     server_port?: number;
     source: ExplainSource;
@@ -8521,8 +8521,8 @@ export type QueryRequest = {
  */
 export type QuerySource = {
     /**
-     * Text values bound to $1, $2…, in that order; null is NULL. Without params, a query with placeholders gets
-     * a generic plan.
+     * PostgreSQL only. Text values bound to $1, $2…, in that order; null is NULL. Without params, a query with
+     * placeholders gets a generic plan.
      */
     params?: Array<string>;
     /**
@@ -17006,7 +17006,7 @@ export type GetStorageManagementPolicyByTypeData = {
     body?: never;
     path: {
         /**
-         * The data type to retrieve
+         * The data type to retrieve, such as logs, traces, or goals.
          */
         data_type: string;
     };
@@ -17055,7 +17055,7 @@ export type CreateStorageManagementPolicyByTypeData = {
     body: StorageManagementPolicyRequest2;
     path: {
         /**
-         * The data type to update
+         * The data type to update, such as logs, traces, or goals.
          */
         data_type: string;
     };
@@ -17108,7 +17108,7 @@ export type UpdateStorageManagementPolicyByTypeData = {
     body: StorageManagementPolicyRequest2;
     path: {
         /**
-         * The data type to update
+         * The data type to update, such as logs, traces, or goals.
          */
         data_type: string;
     };
