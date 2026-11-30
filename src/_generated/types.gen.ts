@@ -10859,8 +10859,9 @@ export type Transform = {
      * Type specifies the kind of transform to apply.
      * json_unpack TransformTypeJsonUnpack  TransformTypeJsonUnpack unpacks JSON fields with prefix matching
      * datetime_extract TransformTypeDatetimeExtract  TransformTypeDatetimeExtract extracts date/time parts from timestamps
+     * datetime_format TransformTypeDatetimeFormat  TransformTypeDatetimeFormat formats timestamps with a formatDateTime pattern
      */
-    type: 'json_unpack' | 'datetime_extract';
+    type: 'json_unpack' | 'datetime_extract' | 'datetime_format';
 };
 
 export type Trigger = {
