@@ -4531,6 +4531,13 @@ export type GoalDrilldown = {
     subject?: string;
 };
 
+export type GoalErrorDetails = {
+    /**
+     * The current goal version, as a decimal string.
+     */
+    goalVersion: string;
+};
+
 /**
  * GoalEvalResult is the current result of one requested Eval field on a goal
  * row, judged against the catalog the request read.
@@ -4697,6 +4704,10 @@ export type GoalRow = {
  * goalSpan is the first span the goal was found in.
  */
 export type GoalSpan = {
+    /**
+     * The verified conversation ID, when available.
+     */
+    conversationId?: string;
     spanId: string;
     spanTimestamp: string;
     traceId: string;
@@ -4804,6 +4815,7 @@ export type GoalsErrorBody = {
      * HYPOTHESIS_REQUIRED ErrCodeHypothesisRequired  ErrCodeHypothesisRequired: a resolve proposal on a root question has no  settled (supported or refuted) hypothesis child; a person deciding  directly is exempt. HTTP 409.
      */
     code?: 'EXCEEDED_MAX_ROWS_TO_GROUP_BY' | 'SEMANTIC_INTELLIGENCE_DISABLED' | 'MONITOR_EVAL_FAILED' | 'MONITOR_VALIDATION_FAILED' | 'MONITOR_DUPLICATE_TITLE' | 'CONNECTED_APP_IN_USE' | 'VIEW_REVISION_CONFLICT' | 'PIPELINE_CONFIG_CONFLICT' | 'CONNECTED_APP_ORPHANED_SECRET' | 'INVALID_ARGUMENT' | 'INVESTIGATION_EXISTS' | 'SYNC_TARGET_TAKEN' | 'TRIGGER_AT_CAPACITY' | 'TRIGGER_IN_COOLDOWN' | 'RUN_IDENTITY_REQUIRED' | 'INVESTIGATIONS_DISABLED' | 'INVESTIGATION_CLOSED' | 'FINDING_OUT_OF_SCOPE' | 'FINDING_RETRACTED' | 'NOT_AUTHOR' | 'INVESTIGATION_GRAMMAR' | 'EVIDENCE_REQUIRED' | 'REFUTE_REQUIRES_HYPOTHESIS' | 'HYPOTHESIS_REQUIRED';
+    details?: GoalErrorDetails;
     /**
      * Human-readable error message.
      */
