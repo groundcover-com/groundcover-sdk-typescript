@@ -3977,7 +3977,7 @@ export type ExecutionPolicy = {
 };
 
 /**
- * ExplainDBError is the error the database returned instead of a plan.
+ * DBError is the error the database returned instead of a result.
  */
 export type ExplainDbError = {
     /**
@@ -4037,10 +4037,10 @@ export type ExplainResponse = {
 export type ExplainResult = {
     db_error?: ExplainDbError;
     /**
-     * The engine's own JSON plan as the database wrote it, such as PostgreSQL's EXPLAIN (FORMAT JSON) output. Its
-     * shape is the engine's: PostgreSQL's is a list, MySQL's an object.
+     * The engine's own JSON plan, as a string holding the JSON exactly as the database wrote it, such as PostgreSQL's
+     * EXPLAIN (FORMAT JSON) output. Its shape is the engine's: PostgreSQL's is a list, MySQL's an object.
      */
-    plan?: unknown;
+    plan?: string;
     /**
      * PostgreSQL only. custom: planned for the query's params. generic: it had none, so the plan holds for any value
      * (PostgreSQL 16+).
