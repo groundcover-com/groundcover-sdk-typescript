@@ -11327,6 +11327,11 @@ export type UpdateMonitorRequest = {
      * Title of the monitor.
      */
     title: string;
+} & {
+    /**
+     * Whether the monitor is provisioned by IaC. Omitted keeps the stored value.
+     */
+    isProvisioned?: boolean;
 };
 
 export type UpdateNotificationRouteRequest = {
