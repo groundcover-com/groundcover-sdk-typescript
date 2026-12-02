@@ -8235,6 +8235,10 @@ export type Policy = {
      */
     sensitiveAccess?: boolean;
     /**
+     * Service account names assigned to the policy.
+     */
+    readonly serviceAccounts?: Array<string>;
+    /**
      * Tenant associated with the policy.
      */
     readonly tenantUuid?: string;
@@ -8246,6 +8250,10 @@ export type Policy = {
      * Timestamp when the policy was last updated.
      */
     readonly updatedTimestamp?: string;
+    /**
+     * User email addresses assigned to the policy.
+     */
+    readonly users?: Array<string>;
     /**
      * Unique identifier for the policy.
      */
@@ -16424,9 +16432,6 @@ export type GetPolicyErrors = {
 export type GetPolicyError = GetPolicyErrors[keyof GetPolicyErrors];
 
 export type GetPolicyResponses = {
-    /**
-     * Add response wrapper definition ---
-     */
     200: Policy;
 };
 
