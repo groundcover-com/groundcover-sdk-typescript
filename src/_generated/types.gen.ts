@@ -23,7 +23,7 @@ export type ActivityRequest = {
      */
     env?: string;
     /**
-     * Capture each session's query text, which can hold customer data. Without it, sessions carry no text.
+     * Capture the query text of each session or execution, which can hold customer data. Without it, none carries text.
      */
     include_query_text?: boolean;
     /**
@@ -37,7 +37,7 @@ export type ActivityRequest = {
 };
 
 /**
- * ActivityResponse is an activity command's state. Result is set once the status is succeeded.
+ * ActivityResponse is a PostgreSQL activity command's state. Result is set once the status is succeeded.
  */
 export type ActivityResponse = {
     /**
@@ -1670,6 +1670,154 @@ export type ClaudeStopReason = {
      */
     event_ids?: Array<string>;
     type?: string;
+};
+
+/**
+ * ClickhouseActivityQuery is one execution of a query on one server, a row of its system.processes. A distributed
+ * query has one for the initial query and one for each child a replica runs for it.
+ */
+export type ClickhouseActivityQuery = {
+    /**
+     * The address of the client that sent the initial query.
+     */
+    client_address: string;
+    client_name: string;
+    database: string;
+    elapsed_seconds: number;
+    /**
+     * The server running this execution, as it names itself: hostName().
+     */
+    host: string;
+    /**
+     * ClickHouse's initial_query_id: the run_id of the query the client sent. A child execution carries its initial
+     * query's.
+     */
+    initial_query_id: string;
+    /**
+     * The user of the initial query.
+     */
+    initial_user: string;
+    is_cancelled: boolean;
+    /**
+     * False for a child a replica runs for another server's query.
+     */
+    is_initial_query: boolean;
+    /**
+     * The query's log_comment setting, cut at 1024 characters. Absent when the query set none; empty when it set an
+     * empty one.
+     */
+    log_comment?: string;
+    memory_bytes: number;
+    /**
+     * ClickHouse's normalized_query_hash in decimal, as DB Query Stats keeps it: the same for every run of the query's
+     * shape, its literals aside.
+     */
+    native_query_id: string;
+    peak_memory_bytes: number;
+    peak_threads_usage: number;
+    /**
+     * The server's native TCP port.
+     */
+    port: number;
+    /**
+     * The execution's counters so far, of OSCPUVirtualTimeMicroseconds, OSCPUWaitMicroseconds, OSIOWaitMicroseconds,
+     * MemoryOvercommitWaitTimeMicroseconds, OSReadBytes and OSWriteBytes. A counter still at zero is absent.
+     */
+    profile_events: {
+        [key: string]: number;
+    };
+    /**
+     * Such as Select or Insert.
+     */
+    query_kind: string;
+    /**
+     * The query as ClickHouse shows it, cut at 5120 characters. Only when the request asked for it.
+     */
+    query_text?: string;
+    read_bytes: number;
+    /**
+     * Read so far by this execution. An initial query's counters can already include its children's, so the
+     * executions of one query do not add up.
+     */
+    read_rows: number;
+    /**
+     * This execution across snapshots while it runs: ClickHouse's query_id. A server refuses a second running query
+     * with the same ID, but a client-chosen ID can come back once its query ends, and only the server enforces it, so
+     * a run is host, port and run_id.
+     */
+    run_id: string;
+    /**
+     * The values of max_threads, max_memory_usage, max_execution_time, max_bytes_before_external_group_by and
+     * max_bytes_before_external_sort. A setting left at the server's default is absent.
+     */
+    settings: {
+        [key: string]: string;
+    };
+    /**
+     * ClickHouse's estimate of the rows the execution will read; it can change as the query runs.
+     */
+    total_rows_approx: number;
+    user: string;
+    written_bytes: number;
+    written_rows: number;
+};
+
+/**
+ * ClickhouseActivityResponse is a ClickHouse activity command's state. Result is set once the status is succeeded.
+ */
+export type ClickhouseActivityResponse = {
+    /**
+     * Why the command failed, such as the agent not reaching the database.
+     */
+    error?: string;
+    id: string;
+    result?: ClickhouseActivitySnapshot;
+    status: 'pending' | 'running' | 'succeeded' | 'failed' | 'unsupported' | 'cancelled' | 'expired' | 'timed_out';
+};
+
+/**
+ * ClickhouseActivitySnapshot is the queries running at one moment on a server, or on every replica of a cluster, read
+ * from system.processes, or the error the database returned instead. With db_error, it holds nothing else.
+ */
+export type ClickhouseActivitySnapshot = {
+    /**
+     * The cluster whose replicas were read. Absent when only the server the integration connects to was.
+     */
+    cluster_name?: string;
+    /**
+     * When the read started, by the clock of the server the integration connects to. Set unless db_error is.
+     */
+    collected_at?: string;
+    db_error?: ExplainDbError;
+    /**
+     * The executions running, longest first. A list, empty when nothing runs, unless db_error is set.
+     */
+    queries?: Array<ClickhouseActivityQuery>;
+    /**
+     * Every server the snapshot covers: each replica the cluster configures, or the one server that answered. A
+     * replica that did not answer stays listed however many queries were left out.
+     */
+    replicas?: Array<ClickhouseReplicaStatus>;
+    /**
+     * Queries were left out past the snapshot's row or size bound. Absent when none were.
+     */
+    truncated?: boolean;
+};
+
+/**
+ * ClickhouseReplicaStatus says whether one server of the snapshot answered the read of its queries.
+ */
+export type ClickhouseReplicaStatus = {
+    /**
+     * A server that answered is named as its queries name it, by hostName(). One that did not is named by the
+     * address the cluster configures for it.
+     */
+    host: string;
+    port: number;
+    /**
+     * False for a replica the read could not reach: the snapshot holds none of its queries.
+     */
+    responded: boolean;
 };
 
 export type ClustersListRequest = {
@@ -16660,6 +16808,12 @@ export type GetServiceAccountErrors = {
      * ErrorResponse defines a common error response structure.
      */
     400: {
+        message?: string;
+    };
+    /**
+     * ErrorResponse defines a common error response structure.
+     */
+    404: {
         message?: string;
     };
     /**
