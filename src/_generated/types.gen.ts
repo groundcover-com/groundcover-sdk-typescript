@@ -11251,6 +11251,10 @@ export type UpdateIntegrationResponse = {
 export type UpdateMappingsRequest = {
     config: MappingConfig;
     /**
+     * The ID of the saved mapping configuration as returned by the read API.
+     */
+    mapping_id: string;
+    /**
      * The provider type for this mappings configuration.
      */
     provider: 'datadog' | 'coralogix';
@@ -12617,6 +12621,10 @@ export type PolicyWithEntityCountWritable = PolicyWritable;
 
 export type UpdateMappingsRequestWritable = {
     config: MappingConfigWritable;
+    /**
+     * The ID of the saved mapping configuration as returned by the read API.
+     */
+    mapping_id: string;
     /**
      * The provider type for this mappings configuration.
      */
