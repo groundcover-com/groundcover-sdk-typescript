@@ -9953,6 +9953,9 @@ export type SpanRecord = {
     cluster?: string;
     end_time?: string;
     env?: string;
+    gc_metadata?: {
+        [key: string]: string;
+    };
     is_pii?: boolean;
     kind?: string;
     namespace?: string;
