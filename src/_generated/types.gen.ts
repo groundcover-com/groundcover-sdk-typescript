@@ -4752,6 +4752,10 @@ export type GoalFirstSpanRequest = {
      * GoalVersion is the row's goalVersion, a decimal version.
      */
     goalVersion: string;
+    /**
+     * Timestamp is the goal search row's fixed publication time.
+     */
+    timestamp?: string;
 };
 
 /**
