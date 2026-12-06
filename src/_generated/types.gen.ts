@@ -3774,7 +3774,7 @@ export type EnvType = string;
  * (message + machine-readable code + trace_id, plus optional metadata).
  */
 export type ErrorResponse = {
-    code?: 'EXCEEDED_MAX_ROWS_TO_GROUP_BY' | 'SEMANTIC_INTELLIGENCE_DISABLED' | 'MONITOR_EVAL_FAILED' | 'MONITOR_VALIDATION_FAILED' | 'MONITOR_DUPLICATE_TITLE' | 'CONNECTED_APP_IN_USE' | 'VIEW_REVISION_CONFLICT' | 'PIPELINE_CONFIG_CONFLICT' | 'CONNECTED_APP_ORPHANED_SECRET' | 'INVALID_ARGUMENT' | 'INVESTIGATION_EXISTS' | 'SYNC_TARGET_TAKEN' | 'TRIGGER_AT_CAPACITY' | 'TRIGGER_IN_COOLDOWN' | 'RUN_IDENTITY_REQUIRED' | 'INVESTIGATIONS_DISABLED' | 'INVESTIGATION_CLOSED' | 'FINDING_OUT_OF_SCOPE' | 'FINDING_RETRACTED' | 'NOT_AUTHOR' | 'INVESTIGATION_GRAMMAR' | 'EVIDENCE_REQUIRED' | 'REFUTE_REQUIRES_HYPOTHESIS' | 'HYPOTHESIS_REQUIRED';
+    code?: 'EXCEEDED_MAX_ROWS_TO_GROUP_BY' | 'SEMANTIC_INTELLIGENCE_DISABLED' | 'MONITOR_EVAL_FAILED' | 'MONITOR_VALIDATION_FAILED' | 'MONITOR_DUPLICATE_TITLE' | 'CONNECTED_APP_IN_USE' | 'VIEW_REVISION_CONFLICT' | 'PIPELINE_CONFIG_CONFLICT' | 'CONNECTED_APP_ORPHANED_SECRET' | 'INVALID_ARGUMENT' | 'UNSUPPORTED_VERSION' | 'INVESTIGATION_EXISTS' | 'SYNC_TARGET_TAKEN' | 'TRIGGER_AT_CAPACITY' | 'TRIGGER_IN_COOLDOWN' | 'RUN_IDENTITY_REQUIRED' | 'INVESTIGATIONS_DISABLED' | 'INVESTIGATION_CLOSED' | 'FINDING_OUT_OF_SCOPE' | 'FINDING_RETRACTED' | 'NOT_AUTHOR' | 'INVESTIGATION_GRAMMAR' | 'EVIDENCE_REQUIRED' | 'REFUTE_REQUIRES_HYPOTHESIS' | 'HYPOTHESIS_REQUIRED';
     details?: unknown;
     docs_url?: string;
     message?: string;
@@ -4940,6 +4940,7 @@ export type GoalsErrorBody = {
      * PIPELINE_CONFIG_CONFLICT ErrCodePipelineConfigConflict  ErrCodePipelineConfigConflict: a pipeline save carried a base_uuid that is  no longer the pipeline's latest version, so nothing was written. Clients  offer reload/overwrite. HTTP 409.
      * CONNECTED_APP_ORPHANED_SECRET ErrCodeConnectedAppOrphanedSecret  ErrCodeConnectedAppOrphanedSecret: a connected app's usage could not be  checked because its backing secret no longer exists (deleted out-of-band),  so a provider-disable/delete guard fails closed on the corruption. Distinct  from CONNECTED_APP_IN_USE (also HTTP 409) so clients can tell "still  referenced, expected" apart from "corrupted, needs cleanup". HTTP 409.
      * INVALID_ARGUMENT ErrCodeInvalidArgument  ErrCodeInvalidArgument: a request parameter is malformed or outside its  allowed values.
+     * UNSUPPORTED_VERSION ErrCodeUnsupportedVersion  ErrCodeUnsupportedVersion: the backend's version is below the one the  endpoint needs; the message names the required version. HTTP 400.
      * INVESTIGATION_EXISTS ErrCodeInvestigationExists  ErrCodeInvestigationExists: an investigation root was opened for an issue  that already has an open root; details.investigationId names the root to  join. HTTP 409.
      * SYNC_TARGET_TAKEN ErrCodeSyncTargetTaken  ErrCodeSyncTargetTaken: an investigation root was opened from a Slack  thread that another root, open or closed, already follows, so nothing  was opened; details.ownerInvestigationId names that root. HTTP 409.
      * TRIGGER_AT_CAPACITY ErrCodeTriggerAtCapacity  ErrCodeTriggerAtCapacity: an automation trigger already has its maxConcurrent  open investigation roots, so it may open another only after one closes; the  Retry-After header says when to try again. HTTP 429.
@@ -4955,7 +4956,7 @@ export type GoalsErrorBody = {
      * REFUTE_REQUIRES_HYPOTHESIS ErrCodeRefuteRequiresHypothesis  ErrCodeRefuteRequiresHypothesis: a refute proposal targets a question;  only hypotheses are refuted. HTTP 400.
      * HYPOTHESIS_REQUIRED ErrCodeHypothesisRequired  ErrCodeHypothesisRequired: a resolve proposal on a root question has no  settled (supported or refuted) hypothesis child; a person deciding  directly is exempt. HTTP 409.
      */
-    code?: 'EXCEEDED_MAX_ROWS_TO_GROUP_BY' | 'SEMANTIC_INTELLIGENCE_DISABLED' | 'MONITOR_EVAL_FAILED' | 'MONITOR_VALIDATION_FAILED' | 'MONITOR_DUPLICATE_TITLE' | 'CONNECTED_APP_IN_USE' | 'VIEW_REVISION_CONFLICT' | 'PIPELINE_CONFIG_CONFLICT' | 'CONNECTED_APP_ORPHANED_SECRET' | 'INVALID_ARGUMENT' | 'INVESTIGATION_EXISTS' | 'SYNC_TARGET_TAKEN' | 'TRIGGER_AT_CAPACITY' | 'TRIGGER_IN_COOLDOWN' | 'RUN_IDENTITY_REQUIRED' | 'INVESTIGATIONS_DISABLED' | 'INVESTIGATION_CLOSED' | 'FINDING_OUT_OF_SCOPE' | 'FINDING_RETRACTED' | 'NOT_AUTHOR' | 'INVESTIGATION_GRAMMAR' | 'EVIDENCE_REQUIRED' | 'REFUTE_REQUIRES_HYPOTHESIS' | 'HYPOTHESIS_REQUIRED';
+    code?: 'EXCEEDED_MAX_ROWS_TO_GROUP_BY' | 'SEMANTIC_INTELLIGENCE_DISABLED' | 'MONITOR_EVAL_FAILED' | 'MONITOR_VALIDATION_FAILED' | 'MONITOR_DUPLICATE_TITLE' | 'CONNECTED_APP_IN_USE' | 'VIEW_REVISION_CONFLICT' | 'PIPELINE_CONFIG_CONFLICT' | 'CONNECTED_APP_ORPHANED_SECRET' | 'INVALID_ARGUMENT' | 'UNSUPPORTED_VERSION' | 'INVESTIGATION_EXISTS' | 'SYNC_TARGET_TAKEN' | 'TRIGGER_AT_CAPACITY' | 'TRIGGER_IN_COOLDOWN' | 'RUN_IDENTITY_REQUIRED' | 'INVESTIGATIONS_DISABLED' | 'INVESTIGATION_CLOSED' | 'FINDING_OUT_OF_SCOPE' | 'FINDING_RETRACTED' | 'NOT_AUTHOR' | 'INVESTIGATION_GRAMMAR' | 'EVIDENCE_REQUIRED' | 'REFUTE_REQUIRES_HYPOTHESIS' | 'HYPOTHESIS_REQUIRED';
     /**
      * Human-readable error message.
      */
@@ -9735,6 +9736,143 @@ export type SessionReplayVelocityRequestParams = {
  */
 export type SessionReplayVelocityResponse = {
     series?: Array<MetricVelocityWithLabels>;
+};
+
+/**
+ * SessionTranscriptCoverage says which part of the session the transcript shows in full.
+ */
+export type SessionTranscriptCoverage = {
+    /**
+     * FromMs and ToMs are offsets from sessionStart.
+     */
+    fromMs?: number;
+    next?: SessionTranscriptWindow;
+    sessionDurationMs?: number;
+    toMs?: number;
+};
+
+/**
+ * SessionTranscriptErrorDetails is the details object of a 400 with code INVALID_ARGUMENT.
+ */
+export type SessionTranscriptErrorDetails = {
+    /**
+     * Field is the request field that broke the rule.
+     * Absent when the rule concerns the session found by the lookup, not a field the request sent.
+     * sessionID TranscriptFieldSessionID
+     * start TranscriptFieldStart
+     * end TranscriptFieldEnd
+     * platform TranscriptFieldPlatform
+     * sessionStart TranscriptFieldSessionStart
+     * sessionEnd TranscriptFieldSessionEnd
+     * windowFromMs TranscriptFieldWindowFromMs
+     * windowToMs TranscriptFieldWindowToMs
+     */
+    field?: 'sessionID' | 'start' | 'end' | 'platform' | 'sessionStart' | 'sessionEnd' | 'windowFromMs' | 'windowToMs';
+    rule?: 'required' | 'one_of' | 'order' | 'non_negative' | 'window_past_session_end' | 'session_span_too_long';
+};
+
+/**
+ * SessionTranscriptReplay reports how much of the session replay the transcript covers.
+ */
+export type SessionTranscriptReplay = {
+    /**
+     * CompleteUntilMs is the offset from sessionStart the replay was read to, when the read was cut short.
+     */
+    completeUntilMs?: number;
+    /**
+     * Reason is set when Status is unavailable.
+     * no_recording ReplayReasonNoRecording
+     * expired ReplayReasonExpired
+     * web_only ReplayReasonWebOnly
+     */
+    reason?: 'no_recording' | 'expired' | 'web_only';
+    /**
+     * ReasonText is Reason as a sentence for people; its wording may change.
+     */
+    reasonText?: string;
+    status?: 'included' | 'partial' | 'unavailable';
+};
+
+/**
+ * SessionTranscriptRequest selects the RUM session to transcribe.
+ */
+export type SessionTranscriptRequest = {
+    /**
+     * End time of the request range
+     */
+    end: string;
+    /**
+     * HasReplay says whether the session recorded a replay. Empty resolves it.
+     */
+    hasReplay?: boolean;
+    /**
+     * Platform of the session. Empty resolves it from the session's data.
+     */
+    platform?: 'web' | 'mobile';
+    /**
+     * ReplayLinks renders each transcript timestamp as a gc-replay link, [<stamp>](gc-replay:<UTC ISO-8601 time with milliseconds>). The response's replayLinks says whether they were written.
+     */
+    replayLinks?: boolean;
+    /**
+     * SessionEnd is the session's last event time. With SessionStart and Platform it skips the session lookup.
+     */
+    sessionEnd?: string;
+    /**
+     * SessionID is the RUM session identifier.
+     */
+    sessionID: string;
+    /**
+     * SessionStart is the session's first event time. With SessionEnd and Platform it skips the session lookup.
+     */
+    sessionStart?: string;
+    /**
+     * Start time of the request range
+     */
+    start: string;
+    /**
+     * WindowFromMs limits the transcript to the part of the session that starts this many milliseconds after the session start.
+     */
+    windowFromMs?: number;
+    /**
+     * WindowToMs limits the transcript to the part of the session that ends this many milliseconds after the session start.
+     */
+    windowToMs?: number;
+};
+
+/**
+ * SessionTranscriptResponse is a chaptered, timecoded text transcript of a RUM session.
+ */
+export type SessionTranscriptResponse = {
+    coverage?: SessionTranscriptCoverage;
+    hasActivity?: boolean;
+    hasProductEvidence?: boolean;
+    /**
+     * IdleSource says which rule produced the transcript's "no activity" lines.
+     * velocity IdleSourceVelocity
+     * breadcrumbs IdleSourceBreadcrumbs
+     */
+    idleSource?: 'velocity' | 'breadcrumbs';
+    lineCount?: number;
+    platform?: 'web' | 'mobile';
+    replay?: SessionTranscriptReplay;
+    /**
+     * ReplayLinks is true when the transcript's timestamps are gc-replay links, written as [<stamp>](gc-replay:<UTC ISO-8601 time with milliseconds>).
+     */
+    replayLinks?: boolean;
+    sessionEnd?: string;
+    sessionID?: string;
+    sessionStart?: string;
+    transcript?: string;
+    truncated?: boolean;
+    window?: SessionTranscriptWindow;
+};
+
+/**
+ * SessionTranscriptWindow is the part of the session the transcript covers, in milliseconds after the session start.
+ */
+export type SessionTranscriptWindow = {
+    fromMs?: number;
+    toMs?: number;
 };
 
 export type SessionsFiltersRequestParams = {
