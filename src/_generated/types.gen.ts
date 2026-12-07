@@ -273,6 +273,30 @@ export type AgentModelValidation = {
 };
 
 /**
+ * AgentScopedSkillCreateRequest contains the payload for creating a personal or organizational Skill.
+ */
+export type AgentScopedSkillCreateRequest = {
+    description?: string | null;
+    instructions: string;
+    /**
+     * Whether this Skill is managed by provisioning.
+     */
+    is_provisioned?: boolean;
+    name: string;
+    when_to_use: string;
+};
+
+/**
+ * AgentSkillContent contains the editable content of a Skill.
+ */
+export type AgentSkillContent = {
+    description?: string | null;
+    instructions: string;
+    name: string;
+    when_to_use: string;
+};
+
+/**
  * AgentSkillDetail is the full Skill payload returned by read/write APIs.
  */
 export type AgentSkillDetail = {
@@ -320,7 +344,7 @@ export type AgentSkillRequest = {
     description?: string | null;
     instructions: string;
     /**
-     * Whether the Skill is available to the whole organization. Defaults to false. Admin only.
+     * Whether the Skill is available to the whole organization.
      * Nullable: true
      */
     is_organizational?: boolean | null;
@@ -350,6 +374,22 @@ export type AgentSkillSummary = {
     revision: number;
     updated_at: string;
     when_to_use: string;
+};
+
+/**
+ * AgentSkillValidationIssue identifies an invalid field or value in the request.
+ */
+export type AgentSkillValidationIssue = {
+    ctx?: {
+        [key: string]: unknown;
+    };
+    input?: unknown;
+    /**
+     * Field names and integer indices locating the invalid value.
+     */
+    loc: Array<unknown>;
+    msg: string;
+    type: string;
 };
 
 /**
@@ -13065,6 +13105,8 @@ export type AgentSkillRequest2 = AgentSkillRequest;
 
 export type CreateUpdateLogsPipelineConfigRequest2 = CreateUpdateLogsPipelineConfigRequest;
 
+export type AgentScopedSkillCreateRequest2 = AgentScopedSkillCreateRequest;
+
 export type StorageManagementPolicyRequest2 = StorageManagementPolicyRequest;
 
 export type CreateUpdateMetricsAggregatorConfigRequest2 = CreateUpdateMetricsAggregatorConfigRequest;
@@ -13105,6 +13147,12 @@ export type AgentListSkillsErrors = {
      */
     401: {
         message?: string;
+    };
+    /**
+     * AgentSkillValidationResponse contains request validation errors from agent-service.
+     */
+    422: {
+        detail: Array<AgentSkillValidationIssue>;
     };
     /**
      * ErrorResponse defines a common error response structure.
@@ -13170,10 +13218,10 @@ export type AgentCreateSkillErrors = {
         message?: string;
     };
     /**
-     * ErrorResponse defines a common error response structure.
+     * AgentSkillConflictResponse describes a write conflict reported by agent-service.
      */
     409: {
-        message?: string;
+        detail: string;
     };
     /**
      * ErrorResponse defines a common error response structure.
@@ -13182,10 +13230,10 @@ export type AgentCreateSkillErrors = {
         message?: string;
     };
     /**
-     * ErrorResponse defines a common error response structure.
+     * AgentSkillValidationResponse contains request validation errors from agent-service.
      */
     422: {
-        message?: string;
+        detail: Array<AgentSkillValidationIssue>;
     };
     /**
      * ErrorResponse defines a common error response structure.
@@ -13398,10 +13446,10 @@ export type AgentUpdateSkillErrors = {
         message?: string;
     };
     /**
-     * ErrorResponse defines a common error response structure.
+     * AgentSkillConflictResponse describes a write conflict reported by agent-service.
      */
     409: {
-        message?: string;
+        detail: string;
     };
     /**
      * ErrorResponse defines a common error response structure.
@@ -13410,10 +13458,10 @@ export type AgentUpdateSkillErrors = {
         message?: string;
     };
     /**
-     * ErrorResponse defines a common error response structure.
+     * AgentSkillValidationResponse contains request validation errors from agent-service.
      */
     422: {
-        message?: string;
+        detail: Array<AgentSkillValidationIssue>;
     };
     /**
      * ErrorResponse defines a common error response structure.
@@ -13448,6 +13496,494 @@ export type AgentUpdateSkillResponses = {
 };
 
 export type AgentUpdateSkillResponse = AgentUpdateSkillResponses[keyof AgentUpdateSkillResponses];
+
+export type AgentCreateOrgSkillData = {
+    /**
+     * Skill payload forwarded to agent-service.
+     */
+    body: AgentScopedSkillCreateRequest2;
+    path?: never;
+    query?: never;
+    url: '/api/agent/skills/org';
+};
+
+export type AgentCreateOrgSkillErrors = {
+    /**
+     * ErrorResponse defines a common error response structure.
+     */
+    400: {
+        message?: string;
+    };
+    /**
+     * ErrorResponse defines a common error response structure.
+     */
+    401: {
+        message?: string;
+    };
+    /**
+     * ErrorResponse defines a common error response structure.
+     */
+    403: {
+        message?: string;
+    };
+    /**
+     * AgentSkillConflictResponse describes a write conflict reported by agent-service.
+     */
+    409: {
+        detail: string;
+    };
+    /**
+     * ErrorResponse defines a common error response structure.
+     */
+    413: {
+        message?: string;
+    };
+    /**
+     * AgentSkillValidationResponse contains request validation errors from agent-service.
+     */
+    422: {
+        detail: Array<AgentSkillValidationIssue>;
+    };
+    /**
+     * ErrorResponse defines a common error response structure.
+     */
+    500: {
+        message?: string;
+    };
+    /**
+     * ErrorResponse defines a common error response structure.
+     */
+    502: {
+        message?: string;
+    };
+    /**
+     * ErrorResponse defines a common error response structure.
+     */
+    503: {
+        message?: string;
+    };
+};
+
+export type AgentCreateOrgSkillError = AgentCreateOrgSkillErrors[keyof AgentCreateOrgSkillErrors];
+
+export type AgentCreateOrgSkillResponses = {
+    /**
+     * AgentSkillResponse is returned by Skill read/write endpoints.
+     */
+    200: {
+        skill: AgentSkillDetail;
+        status: string;
+    };
+};
+
+export type AgentCreateOrgSkillResponse = AgentCreateOrgSkillResponses[keyof AgentCreateOrgSkillResponses];
+
+export type AgentDeleteOrgSkillData = {
+    body?: never;
+    path: {
+        /**
+         * Skill ID.
+         */
+        skill_id: string;
+    };
+    query?: never;
+    url: '/api/agent/skills/org/{skill_id}';
+};
+
+export type AgentDeleteOrgSkillErrors = {
+    /**
+     * ErrorResponse defines a common error response structure.
+     */
+    400: {
+        message?: string;
+    };
+    /**
+     * ErrorResponse defines a common error response structure.
+     */
+    401: {
+        message?: string;
+    };
+    /**
+     * ErrorResponse defines a common error response structure.
+     */
+    403: {
+        message?: string;
+    };
+    /**
+     * AgentSkillNotFoundResponse is returned when agent-service cannot find the Skill in the requested scope.
+     */
+    404: {
+        detail: string;
+    };
+    /**
+     * ErrorResponse defines a common error response structure.
+     */
+    500: {
+        message?: string;
+    };
+    /**
+     * ErrorResponse defines a common error response structure.
+     */
+    502: {
+        message?: string;
+    };
+    /**
+     * ErrorResponse defines a common error response structure.
+     */
+    503: {
+        message?: string;
+    };
+};
+
+export type AgentDeleteOrgSkillError = AgentDeleteOrgSkillErrors[keyof AgentDeleteOrgSkillErrors];
+
+export type AgentDeleteOrgSkillResponses = {
+    /**
+     * AgentSkillDeleteResponse is returned by the Skill delete endpoint.
+     */
+    200: {
+        skill_id: string;
+        status: string;
+    };
+};
+
+export type AgentDeleteOrgSkillResponse = AgentDeleteOrgSkillResponses[keyof AgentDeleteOrgSkillResponses];
+
+export type AgentUpdateOrgSkillData = {
+    /**
+     * Skill payload forwarded to agent-service.
+     */
+    body: AgentSkillRequest2;
+    path: {
+        /**
+         * Skill ID.
+         */
+        skill_id: string;
+    };
+    query?: never;
+    url: '/api/agent/skills/org/{skill_id}';
+};
+
+export type AgentUpdateOrgSkillErrors = {
+    /**
+     * ErrorResponse defines a common error response structure.
+     */
+    400: {
+        message?: string;
+    };
+    /**
+     * ErrorResponse defines a common error response structure.
+     */
+    401: {
+        message?: string;
+    };
+    /**
+     * ErrorResponse defines a common error response structure.
+     */
+    403: {
+        message?: string;
+    };
+    /**
+     * AgentSkillNotFoundResponse is returned when agent-service cannot find the Skill in the requested scope.
+     */
+    404: {
+        detail: string;
+    };
+    /**
+     * AgentSkillConflictResponse describes a write conflict reported by agent-service.
+     */
+    409: {
+        detail: string;
+    };
+    /**
+     * ErrorResponse defines a common error response structure.
+     */
+    413: {
+        message?: string;
+    };
+    /**
+     * AgentSkillValidationResponse contains request validation errors from agent-service.
+     */
+    422: {
+        detail: Array<AgentSkillValidationIssue>;
+    };
+    /**
+     * ErrorResponse defines a common error response structure.
+     */
+    500: {
+        message?: string;
+    };
+    /**
+     * ErrorResponse defines a common error response structure.
+     */
+    502: {
+        message?: string;
+    };
+    /**
+     * ErrorResponse defines a common error response structure.
+     */
+    503: {
+        message?: string;
+    };
+};
+
+export type AgentUpdateOrgSkillError = AgentUpdateOrgSkillErrors[keyof AgentUpdateOrgSkillErrors];
+
+export type AgentUpdateOrgSkillResponses = {
+    /**
+     * AgentSkillResponse is returned by Skill read/write endpoints.
+     */
+    200: {
+        skill: AgentSkillDetail;
+        status: string;
+    };
+};
+
+export type AgentUpdateOrgSkillResponse = AgentUpdateOrgSkillResponses[keyof AgentUpdateOrgSkillResponses];
+
+export type AgentCreatePersonalSkillData = {
+    /**
+     * Skill payload forwarded to agent-service.
+     */
+    body: AgentScopedSkillCreateRequest2;
+    path?: never;
+    query?: never;
+    url: '/api/agent/skills/personal';
+};
+
+export type AgentCreatePersonalSkillErrors = {
+    /**
+     * ErrorResponse defines a common error response structure.
+     */
+    400: {
+        message?: string;
+    };
+    /**
+     * ErrorResponse defines a common error response structure.
+     */
+    401: {
+        message?: string;
+    };
+    /**
+     * ErrorResponse defines a common error response structure.
+     */
+    403: {
+        message?: string;
+    };
+    /**
+     * AgentSkillConflictResponse describes a write conflict reported by agent-service.
+     */
+    409: {
+        detail: string;
+    };
+    /**
+     * ErrorResponse defines a common error response structure.
+     */
+    413: {
+        message?: string;
+    };
+    /**
+     * AgentSkillValidationResponse contains request validation errors from agent-service.
+     */
+    422: {
+        detail: Array<AgentSkillValidationIssue>;
+    };
+    /**
+     * ErrorResponse defines a common error response structure.
+     */
+    500: {
+        message?: string;
+    };
+    /**
+     * ErrorResponse defines a common error response structure.
+     */
+    502: {
+        message?: string;
+    };
+    /**
+     * ErrorResponse defines a common error response structure.
+     */
+    503: {
+        message?: string;
+    };
+};
+
+export type AgentCreatePersonalSkillError = AgentCreatePersonalSkillErrors[keyof AgentCreatePersonalSkillErrors];
+
+export type AgentCreatePersonalSkillResponses = {
+    /**
+     * AgentSkillResponse is returned by Skill read/write endpoints.
+     */
+    200: {
+        skill: AgentSkillDetail;
+        status: string;
+    };
+};
+
+export type AgentCreatePersonalSkillResponse = AgentCreatePersonalSkillResponses[keyof AgentCreatePersonalSkillResponses];
+
+export type AgentDeletePersonalSkillData = {
+    body?: never;
+    path: {
+        /**
+         * Skill ID.
+         */
+        skill_id: string;
+    };
+    query?: never;
+    url: '/api/agent/skills/personal/{skill_id}';
+};
+
+export type AgentDeletePersonalSkillErrors = {
+    /**
+     * ErrorResponse defines a common error response structure.
+     */
+    400: {
+        message?: string;
+    };
+    /**
+     * ErrorResponse defines a common error response structure.
+     */
+    401: {
+        message?: string;
+    };
+    /**
+     * ErrorResponse defines a common error response structure.
+     */
+    403: {
+        message?: string;
+    };
+    /**
+     * AgentSkillNotFoundResponse is returned when agent-service cannot find the Skill in the requested scope.
+     */
+    404: {
+        detail: string;
+    };
+    /**
+     * ErrorResponse defines a common error response structure.
+     */
+    500: {
+        message?: string;
+    };
+    /**
+     * ErrorResponse defines a common error response structure.
+     */
+    502: {
+        message?: string;
+    };
+    /**
+     * ErrorResponse defines a common error response structure.
+     */
+    503: {
+        message?: string;
+    };
+};
+
+export type AgentDeletePersonalSkillError = AgentDeletePersonalSkillErrors[keyof AgentDeletePersonalSkillErrors];
+
+export type AgentDeletePersonalSkillResponses = {
+    /**
+     * AgentSkillDeleteResponse is returned by the Skill delete endpoint.
+     */
+    200: {
+        skill_id: string;
+        status: string;
+    };
+};
+
+export type AgentDeletePersonalSkillResponse = AgentDeletePersonalSkillResponses[keyof AgentDeletePersonalSkillResponses];
+
+export type AgentUpdatePersonalSkillData = {
+    /**
+     * Skill payload forwarded to agent-service.
+     */
+    body: AgentSkillContent;
+    path: {
+        /**
+         * Skill ID.
+         */
+        skill_id: string;
+    };
+    query?: never;
+    url: '/api/agent/skills/personal/{skill_id}';
+};
+
+export type AgentUpdatePersonalSkillErrors = {
+    /**
+     * ErrorResponse defines a common error response structure.
+     */
+    400: {
+        message?: string;
+    };
+    /**
+     * ErrorResponse defines a common error response structure.
+     */
+    401: {
+        message?: string;
+    };
+    /**
+     * ErrorResponse defines a common error response structure.
+     */
+    403: {
+        message?: string;
+    };
+    /**
+     * AgentSkillNotFoundResponse is returned when agent-service cannot find the Skill in the requested scope.
+     */
+    404: {
+        detail: string;
+    };
+    /**
+     * AgentSkillConflictResponse describes a write conflict reported by agent-service.
+     */
+    409: {
+        detail: string;
+    };
+    /**
+     * ErrorResponse defines a common error response structure.
+     */
+    413: {
+        message?: string;
+    };
+    /**
+     * AgentSkillValidationResponse contains request validation errors from agent-service.
+     */
+    422: {
+        detail: Array<AgentSkillValidationIssue>;
+    };
+    /**
+     * ErrorResponse defines a common error response structure.
+     */
+    500: {
+        message?: string;
+    };
+    /**
+     * ErrorResponse defines a common error response structure.
+     */
+    502: {
+        message?: string;
+    };
+    /**
+     * ErrorResponse defines a common error response structure.
+     */
+    503: {
+        message?: string;
+    };
+};
+
+export type AgentUpdatePersonalSkillError = AgentUpdatePersonalSkillErrors[keyof AgentUpdatePersonalSkillErrors];
+
+export type AgentUpdatePersonalSkillResponses = {
+    /**
+     * AgentSkillResponse is returned by Skill read/write endpoints.
+     */
+    200: {
+        skill: AgentSkillDetail;
+        status: string;
+    };
+};
+
+export type AgentUpdatePersonalSkillResponse = AgentUpdatePersonalSkillResponses[keyof AgentUpdatePersonalSkillResponses];
 
 export type DeleteMetricsAggregatorConfigData = {
     body?: never;
