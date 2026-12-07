@@ -3765,6 +3765,11 @@ export type EntitiesSearchRequest = {
     sources?: Array<Condition>;
 };
 
+export type EntityPolicyRef = {
+    name?: string;
+    uuid?: string;
+};
+
 export type EnvType = string;
 
 /**
@@ -4629,6 +4634,18 @@ export type GetInvestigationTreeResponse = {
      * A node's or finding's createdBy can name a later run that isn't listed, so use inline authors, not participant ids.
      */
     participants: Array<InvestigationAuthor>;
+};
+
+export type GetMemberResponse = {
+    created?: string;
+    dataScope?: AdvancedDataScope;
+    email?: string;
+    featurePermissions?: EffectiveFeaturePermissions;
+    firstLogin?: string | null;
+    lastSeen?: string | null;
+    owner?: boolean;
+    policies?: Array<EntityPolicyRef>;
+    roleType?: string;
 };
 
 /**
@@ -7937,6 +7954,98 @@ export type MonitorsSearchRequest = {
 };
 
 /**
+ * MysqlActivitySession is one client thread of performance_schema.threads, with its InnoDB transaction from
+ * information_schema.INNODB_TRX. Null fields are null there; the trx fields are null outside a transaction.
+ */
+export type MysqlActivitySession = {
+    /**
+     * The processlist IDs that hold an InnoDB row lock or a metadata lock this session waits for. Empty when it
+     * waits for none, or only for a background thread, which has no ID. Absent on every session of a lock storm:
+     * past 10000 waits of either kind the lists would be incomplete.
+     */
+    blocked_by?: Array<number>;
+    /**
+     * The client's address, or its host name where MySQL resolved one: skip_name_resolve turns that off.
+     */
+    client_address?: string | null;
+    /**
+     * Such as Query, Execute or Sleep.
+     */
+    command?: string | null;
+    database?: string | null;
+    /**
+     * The statement digest, as DB Query Stats keeps it. Null with the statements_digest consumer off.
+     */
+    native_query_id?: string | null;
+    /**
+     * The connection ID, as SHOW PROCESSLIST and KILL name it. MySQL counts it up, so it names one session until
+     * the server restarts.
+     */
+    processlist_id: number;
+    /**
+     * The statement as the server shows it, literals included, cut at 5120 characters and at the server's
+     * performance_schema_max_sql_text_length. Only when the request asked for it.
+     */
+    query_text?: string;
+    /**
+     * current: the statement the thread runs. last: the last statement of a sleeping thread; on an idle blocker it
+     * need not be the one that took the lock.
+     */
+    query_text_kind?: 'current' | 'last';
+    /**
+     * One session lifetime across snapshots: a UUID derived from the server instance, its start time and
+     * processlist_id, as each instance counts its connections from one after every restart.
+     */
+    run_id: string;
+    /**
+     * What the thread is doing, such as updating or Waiting for table metadata lock.
+     */
+    state?: string | null;
+    thread_id: number;
+    /**
+     * Seconds the thread has been in its current state.
+     */
+    time_seconds?: number | null;
+    trx_id?: string | null;
+    trx_rows_locked?: number | null;
+    /**
+     * What a rollback would have to undo.
+     */
+    trx_rows_modified?: number | null;
+    trx_started?: string | null;
+    /**
+     * RUNNING, LOCK WAIT, ROLLING BACK or COMMITTING.
+     */
+    trx_state?: string | null;
+    /**
+     * When the transaction's current lock wait began.
+     */
+    trx_wait_started?: string | null;
+    user?: string | null;
+};
+
+/**
+ * MysqlActivitySnapshot is the server's activity at one moment, or the error the database returned instead. With
+ * db_error, it holds nothing else.
+ */
+export type MysqlActivitySnapshot = {
+    /**
+     * When the database read the activity, by its own clock. Set unless db_error is.
+     */
+    collected_at?: string;
+    db_error?: ExplainDbError;
+    /**
+     * The client threads that run a command, hold a transaction open or block another, blockers and lock waiters
+     * first. A list, empty when there are none, unless db_error is set.
+     */
+    sessions?: Array<MysqlActivitySession>;
+    /**
+     * Sessions were left out past the snapshot's row or size bound. Absent when none were.
+     */
+    truncated?: boolean;
+};
+
+/**
  * NoDataBreakdown drills into units that did not come back fully working.
  *
  * A unit lands here when any of its queries returned no data, or when a static
@@ -9591,6 +9700,7 @@ export type ServiceAccountsWithPolicy = {
      * Format: date-time
      */
     creationDate?: string;
+    dataScope?: AdvancedDataScope;
     /**
      * Indicates if the service account has been marked for deletion.
      */
@@ -9599,6 +9709,7 @@ export type ServiceAccountsWithPolicy = {
      * The email address of the service account.
      */
     email?: string;
+    featurePermissions?: Permissions;
     /**
      * Timestamp of the last activity detected for this service account.
      */
@@ -14724,6 +14835,50 @@ export type UpdateMonitorResponses = {
      */
     202: unknown;
 };
+
+export type GetMonitorDetailsData = {
+    body?: never;
+    path: {
+        /**
+         * UUID of the monitor to retrieve
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/api/monitors/{id}/details';
+};
+
+export type GetMonitorDetailsErrors = {
+    /**
+     * ErrorResponse defines a common error response structure.
+     */
+    400: {
+        message?: string;
+    };
+    /**
+     * ErrorResponse defines a common error response structure.
+     */
+    404: {
+        message?: string;
+    };
+    /**
+     * ErrorResponse defines a common error response structure.
+     */
+    500: {
+        message?: string;
+    };
+};
+
+export type GetMonitorDetailsError = GetMonitorDetailsErrors[keyof GetMonitorDetailsErrors];
+
+export type GetMonitorDetailsResponses = {
+    /**
+     * MonitorDetailsResponseWrapper defines the response structure for getting monitor details.
+     */
+    200: MonitorDetailsResponse;
+};
+
+export type GetMonitorDetailsResponse = GetMonitorDetailsResponses[keyof GetMonitorDetailsResponses];
 
 export type ListMonitorsData = {
     /**
