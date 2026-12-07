@@ -14128,6 +14128,10 @@ export type GetDataIntegrationConfigsData = {
     path?: never;
     query?: {
         /**
+         * Integration types to include. Repeat the parameter to select multiple types.
+         */
+        types?: Array<string>;
+        /**
          * Include archived (deleted) configurations
          */
         includeArchived?: boolean;
