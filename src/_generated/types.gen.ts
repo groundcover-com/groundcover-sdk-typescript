@@ -31,7 +31,7 @@ export type ActivityRequest = {
      */
     server_address: string;
     /**
-     * PostgreSQL: defaults to 5432. ClickHouse: optional, and only picks between two integrations on the server.
+     * PostgreSQL: defaults to 5432. MySQL: defaults to 3306. ClickHouse: optional, and only picks between two integrations on the server.
      */
     server_port?: number;
 };
@@ -3559,7 +3559,7 @@ export type DatabaseServer = {
      */
     server_address: string;
     /**
-     * PostgreSQL: defaults to 5432. ClickHouse: optional, and only picks between two integrations on the server.
+     * PostgreSQL: defaults to 5432. MySQL: defaults to 3306. ClickHouse: optional, and only picks between two integrations on the server.
      */
     server_port?: number;
 };
@@ -4204,7 +4204,7 @@ export type ExplainRequest = {
      */
     server_address: string;
     /**
-     * PostgreSQL: defaults to 5432. ClickHouse: optional, and only picks between two integrations on the server.
+     * PostgreSQL: defaults to 5432. MySQL: defaults to 3306. ClickHouse: optional, and only picks between two integrations on the server.
      */
     server_port?: number;
     source: ExplainSource;
@@ -7991,6 +7991,19 @@ export type MonitorsSearchRequest = {
      * Start time of the request range
      */
     start: string;
+};
+
+/**
+ * MysqlActivityResponse is a MySQL activity command's state. Result is set once the status is succeeded.
+ */
+export type MysqlActivityResponse = {
+    /**
+     * Why the command failed, such as the agent not reaching the database.
+     */
+    error?: string;
+    id: string;
+    result?: MysqlActivitySnapshot;
+    status: 'pending' | 'running' | 'succeeded' | 'failed' | 'unsupported' | 'cancelled' | 'expired' | 'timed_out';
 };
 
 /**
