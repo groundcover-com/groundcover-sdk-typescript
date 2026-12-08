@@ -8993,8 +8993,8 @@ export type QueryRequest = {
  */
 export type QuerySource = {
     /**
-     * PostgreSQL only. Text values bound to $1, $2…, in that order; null is NULL. Without params, a query with
-     * placeholders gets a generic plan.
+     * PostgreSQL and MySQL only. Text values bound to $1, $2…, or to each ? on MySQL, in that order; null is NULL.
+     * Without params, a PostgreSQL query with placeholders gets a generic plan, and a MySQL one fails.
      */
     params?: Array<string>;
     /**
