@@ -1,3 +1,6 @@
 allowBuilds:
   '@biomejs/biome': false
   esbuild: true
+overrides:
+  # Floor for a critical Dependabot alert in a transitive dep (BE-4353).
+  cross-spawn@>=7.0.0 <7.1.0: ^7.1.0

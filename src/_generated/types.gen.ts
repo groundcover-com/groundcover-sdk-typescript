@@ -4169,6 +4169,14 @@ export type ExecutionPolicy = {
     };
 };
 
+export type ExplainAvailability = {
+    available: boolean;
+    /**
+     * Why not, when not available.
+     */
+    reason?: 'unsupported_engine' | 'no_integration' | 'integration_paused' | 'no_live_agent' | 'no_query' | 'query_truncated' | 'params_masked' | 'params_unsupported' | 'params_unreadable' | 'not_permitted';
+};
+
 /**
  * DBError is the error the database returned instead of a result.
  */
@@ -9118,6 +9126,31 @@ export type Request = {
     tcp?: TcpRequest;
     udp?: UdpRequest;
     websocket?: WebsocketRequest;
+};
+
+/**
+ * ResolveRequest names a span.
+ */
+export type ResolveRequest = {
+    span: SpanSource;
+};
+
+/**
+ * ResolveResponse is the database integration that monitors a span's server.
+ */
+export type ResolveResponse = {
+    /**
+     * postgresql, clickhouse or mysql.
+     */
+    engine?: string;
+    explain: ExplainAvailability;
+    integration?: ResolvedIntegration;
+    server?: DatabaseServer;
+};
+
+export type ResolvedIntegration = {
+    id: string;
+    paused: boolean;
 };
 
 export type RetractFindingRequest = {
