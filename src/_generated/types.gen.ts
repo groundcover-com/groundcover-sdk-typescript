@@ -4172,9 +4172,13 @@ export type ExecutionPolicy = {
 export type ExplainAvailability = {
     available: boolean;
     /**
+     * What to do about it, for agent_outdated: the outdated agent's release and the release to upgrade to.
+     */
+    message?: string;
+    /**
      * Why not, when not available.
      */
-    reason?: 'unsupported_engine' | 'no_integration' | 'integration_paused' | 'no_live_agent' | 'no_query' | 'query_truncated' | 'params_masked' | 'params_unsupported' | 'params_unreadable' | 'not_permitted';
+    reason?: 'unsupported_engine' | 'no_integration' | 'integration_paused' | 'no_live_agent' | 'agent_outdated' | 'no_query' | 'query_truncated' | 'params_masked' | 'params_unsupported' | 'params_unreadable' | 'not_permitted';
 };
 
 /**
