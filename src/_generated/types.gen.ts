@@ -9809,6 +9809,10 @@ export type ServiceAccountsWithPolicy = {
      */
     policies?: Array<ServiceAccountPolicyRef>;
     /**
+     * The highest role across the policies. Only returned when getting a single service account.
+     */
+    roleType?: string;
+    /**
      * The UUID of the service account.
      */
     serviceAccountId?: string;
