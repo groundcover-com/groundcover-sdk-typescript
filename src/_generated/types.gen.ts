@@ -4,6 +4,29 @@ export type ClientOptions = {
     baseUrl: 'https://api.groundcover.com' | (string & {});
 };
 
+export type AiCategory = {
+    categoryId: string;
+    description: string;
+    label: string;
+    locked: boolean;
+    parentCategoryId?: string;
+};
+
+export type AiCategoryCatalog = {
+    categories: Array<AiCategory>;
+    revision: string;
+};
+
+export type AiCategoryCommand = {
+    description?: string;
+    expectedCatalogRevision: string;
+    label?: string;
+    locked?: boolean;
+    requestId: string;
+    sourceCategoryIds?: Array<string>;
+    targetCategoryId?: string;
+};
+
 export type Activation = {
     activeRevision: string;
     error?: string;
@@ -5369,6 +5392,11 @@ export type InsightsSummaryRequest = {
      */
     end: string;
     /**
+     * GroupByAssignedSubject returns one bucket per directly assigned, current category at any depth.
+     * Use it without parentSubjectId and match each bucket's subjectId to the catalog's categoryId.
+     */
+    groupByAssignedSubject?: boolean;
+    /**
      * Limit keeps the largest subject buckets after shares are computed
      * against the full population. Zero returns every bucket.
      */
@@ -8404,6 +8432,21 @@ export type OttlStatsEntry = {
 };
 
 /**
+ * OutcomeCounts counts each matching goal once by its current built-in Outcome.
+ *
+ * Unknown includes goals without a current Outcome result.
+ */
+export type OutcomeCounts = {
+    abandoned: number;
+    blocked: number;
+    failure: number;
+    partial_success: number;
+    pending: number;
+    success: number;
+    unknown: number;
+};
+
+/**
  * Pack is a rail grouping for the catalog browse UI, authored in packs.json.
  */
 export type Pack = {
@@ -9762,6 +9805,7 @@ export type SentimentPoint = {
     mixed: InsightsRatio;
     negative: InsightsRatio;
     neutral: InsightsRatio;
+    outcomes: OutcomeCounts;
     positive: InsightsRatio;
     satisfaction: InsightsRatio;
     success: InsightsRatio;
@@ -10440,8 +10484,7 @@ export type SubjectBucket = {
     /**
      * Drilldown is the clause of this bucket. To open it, send the same sources and
      * (<request query>) AND <clause>, or the clause alone when the request query
-     * is empty; that selects exactly this bucket's goals. A parent's Direct bucket
-     * has none: gcQL cannot select a subject without its children.
+     * is empty. Assigned-category buckets use assigned_subject_id, which excludes descendants.
      */
     drilldown?: string;
     frustration: InsightsRatio;
@@ -10455,6 +10498,7 @@ export type SubjectBucket = {
     genAiCostTotalKnown: number;
     goals: number;
     label: string;
+    negativeEndingSentiment: InsightsRatio;
     /**
      * NonSuccessGenAiCostTotal is the total cost of the non-success goals in USD.
      */
@@ -10467,6 +10511,7 @@ export type SubjectBucket = {
     share: number;
     subjectId: string;
     success: InsightsRatio;
+    unresolvedBlocker: InsightsRatio;
 };
 
 /**
