@@ -2958,6 +2958,23 @@ export type CreateNotificationRouteResponse = {
     id?: string;
 };
 
+export type CreatePersonalAccessTokenRequest = {
+    description?: string;
+    /**
+     * Expiration must be in the future and at most one year from issuance.
+     */
+    expirationDate: string;
+    name: string;
+};
+
+export type CreatePersonalAccessTokenResponse = {
+    id: string;
+    /**
+     * The secret is returned only at creation.
+     */
+    token: string;
+};
+
 export type CreatePolicyRequest = {
     /**
      * Optional claim role for the policy.
@@ -6465,16 +6482,24 @@ export type ListApiKeysResponseItem = {
      */
     id?: string;
     /**
+     * Key owner type: service_account or personal.
+     */
+    keyType?: string;
+    /**
      * Timestamp of the last activity detected for this key.
      * Format: date-time
      */
     lastActive?: string;
     /**
+     * Email of the member who owns a personal access token.
+     */
+    memberEmail?: string;
+    /**
      * User-defined name for the API key.
      */
     name?: string;
     /**
-     * Policies associated with the service account owning this key.
+     * Policies assigned to the owner of this key.
      */
     policies?: Array<ApiKeyPolicyRef>;
     /**
@@ -8494,6 +8519,18 @@ export type PatternParamDistributionValue = {
  */
 export type Permissions = {
     [key: string]: 'no_access' | 'view' | 'edit';
+};
+
+export type PersonalAccessToken = {
+    creationDate: string;
+    description: string;
+    expirationDate: string;
+    id: string;
+    lastUsed?: string | null;
+    memberEmail: string;
+    memberId: number;
+    name: string;
+    revokedAt?: string | null;
 };
 
 /**
@@ -11903,6 +11940,11 @@ export type UpdateNotificationRouteRequest = {
      * The routing rules for notifications
      */
     routes: Array<RouteRuleRequest>;
+};
+
+export type UpdatePersonalAccessTokenRequest = {
+    description?: string;
+    name?: string;
 };
 
 export type UpdatePolicyRequest = {
