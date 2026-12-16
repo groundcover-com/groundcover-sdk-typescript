@@ -1449,6 +1449,101 @@ export type BlockerCount = {
 export type BucketDurationSeconds = number;
 
 /**
+ * CIJob is a job span within a workflow run.
+ */
+export type CiJob = {
+    _time: string;
+    'cicd.level'?: string;
+    'cicd.pipeline.task.name': string;
+    'cicd.pipeline.task.queue_seconds'?: string;
+    'cicd.worker.labels'?: string;
+    duration_seconds: number;
+    parent_id?: string;
+    return_code: string;
+    source: string;
+    span_id: string;
+    span_name?: string;
+    trace_id: string;
+};
+
+/**
+ * CIRun is the root span of one workflow run attempt.
+ */
+export type CiRun = {
+    _time: string;
+    'cicd.level'?: string;
+    'cicd.pipeline.run.attempt': string;
+    'cicd.pipeline.run.created_at'?: string;
+    'cicd.pipeline.run.trigger': string;
+    'cicd.pipeline.run.triggering_actor'?: string;
+    'cicd.pipeline.run.url.full'?: string;
+    'cicd.tests.total'?: string;
+    duration_seconds: number;
+    instance: string;
+    namespace: string;
+    parent_id?: string;
+    return_code: string;
+    source: string;
+    span_id: string;
+    span_name?: string;
+    trace_id: string;
+    'vcs.ref.base.name'?: string;
+    'vcs.ref.head.name': string;
+    workload: string;
+};
+
+/**
+ * CISpan contains the common columns of a CI span. The selected gcQL fields
+ * determine which additional attributes are present.
+ */
+export type CiSpan = {
+    _time: string;
+    'cicd.level'?: string;
+    duration_seconds: number;
+    parent_id?: string;
+    return_code: string;
+    source: string;
+    span_id: string;
+    span_name?: string;
+    trace_id: string;
+};
+
+/**
+ * CIStep is a step span whose parent is the job that executed it.
+ */
+export type CiStep = {
+    _time: string;
+    'cicd.level'?: string;
+    'cicd.pipeline.task.step.name': string;
+    'cicd.pipeline.task.step.number': string;
+    duration_seconds: number;
+    parent_id?: string;
+    return_code: string;
+    source: string;
+    span_id: string;
+    span_name?: string;
+    trace_id: string;
+};
+
+/**
+ * CITestReport contains the test counts exported for one report within a job.
+ */
+export type CiTestReport = {
+    _time: string;
+    'cicd.level'?: string;
+    'cicd.tests.errors': string;
+    'cicd.tests.failed': string;
+    'cicd.tests.total': string;
+    duration_seconds: number;
+    parent_id?: string;
+    return_code: string;
+    source: string;
+    span_id: string;
+    span_name?: string;
+    trace_id: string;
+};
+
+/**
  * CatalogInstallRequest is the optional body for a catalog install.
  */
 export type CatalogInstallRequest = {
@@ -9717,7 +9812,7 @@ export type SearchValuesRequest = {
     /**
      * Type of the search values
      */
-    type: 'logs' | 'traces' | 'events' | 'issues' | 'entities' | 'apm' | 'ingestion_measurements' | 'dbm_measurements_statement' | 'monitors' | 'aws_cur' | 'dashboards' | 'profiling_samples' | 'rum_events' | 'rum_sessions' | 'autonomous_infra';
+    type: 'logs' | 'traces' | 'events' | 'issues' | 'entities' | 'apm' | 'ingestion_measurements' | 'dbm_measurements_statement' | 'monitors' | 'aws_cur' | 'dashboards' | 'profiling_samples' | 'rum_events' | 'rum_sessions' | 'autonomous_infra' | 'ci';
 };
 
 export type SearchValuesRequestV2 = {
