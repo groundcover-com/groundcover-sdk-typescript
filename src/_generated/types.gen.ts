@@ -2021,7 +2021,6 @@ export type ClustersListResult = {
  * Column defines a searchable column and its properties.
  */
 export type Column = {
-    additionalFilter?: string;
     autoComplete?: boolean;
     isNullable?: boolean;
     key?: string;
@@ -2045,7 +2044,6 @@ export type CommandState = {
  * Condition specifies a search condition based on a column and filters.
  */
 export type Condition = {
-    additionalFilter?: string;
     autoComplete?: boolean;
     filters?: Array<Filter>;
     isNullable?: boolean;
@@ -7366,6 +7364,9 @@ export type MathExpression = {
     column?: Column;
     keepExisting?: boolean;
     math_operator?: MathOperator;
+    /**
+     * Scalar is a number or a single-quoted string literal.
+     */
     scalar?: string;
 };
 
@@ -9914,7 +9915,6 @@ export type SecretResponse = {
 };
 
 export type Selector = {
-    additionalFilter?: string;
     alias?: string;
     autoComplete?: boolean;
     conditionFilter?: Group;
