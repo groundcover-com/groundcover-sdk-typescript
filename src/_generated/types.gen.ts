@@ -27,6 +27,10 @@ export type AiCategoryCommand = {
     targetCategoryId?: string;
 };
 
+export type ApiKeyResponse = {
+    apikey?: string;
+};
+
 export type Activation = {
     activeRevision: string;
     error?: string;
@@ -76,6 +80,11 @@ export type AddLabelConfig = {
     addLabel?: {
         [key: string]: string;
     };
+};
+
+export type Address = {
+    address?: string;
+    type?: string;
 };
 
 /**
@@ -483,9 +492,22 @@ export type AgentValidateModelRequest = {
     providerId?: string;
 };
 
+export type ApiEntity = {
+    name?: string;
+    namespace?: string;
+    resolved?: StringBool;
+};
+
 export type ApiKeyPolicyRef = {
     name?: string;
     uuid?: string;
+};
+
+/**
+ * ApisVelocitiesV2Response documents the resources v2 series responses; api.MetricVelocity has the same JSON as victoria_metrics.MetricVelocity.
+ */
+export type ApisVelocitiesV2Response = {
+    velocities?: Array<MetricVelocity>;
 };
 
 export type ApmMeasurementsSearchRequest = {
@@ -497,11 +519,8 @@ export type ApmMeasurementsSearchRequest = {
      * Extra filters to apply on the measurements
      */
     filters?: string;
-    pipeline?: SqlPipeline;
     /**
-     * GCQL Query to filter measurements. Either `query` or `pipeline`
-     * must be provided; the gin binding stack rejects the request with
-     * HTTP 400 otherwise.
+     * GCQL Query to filter measurements.
      *
      * The query MUST include top-level `resource_type` and `is_inbound`
      * filters (EQ or IN op). These were previously dedicated request
@@ -534,11 +553,8 @@ export type ApmMeasurementsSearchTimeSeriesRequest = {
      * Extra filters to apply on the measurements
      */
     filters?: string;
-    pipeline?: SqlPipeline;
     /**
-     * GCQL Query to filter measurements. Either `query` or `pipeline`
-     * must be provided; the gin binding stack rejects the request with
-     * HTTP 400 otherwise.
+     * GCQL Query to filter measurements.
      *
      * The query MUST include top-level `resource_type` and `is_inbound`
      * filters (EQ or IN op). These were previously dedicated request
@@ -1188,7 +1204,7 @@ export type AutoInfraWorkloadConfig = {
 
 /**
  * AwsCurSearchRequest is the shared request body of the aws_cur search
- * endpoints. Exactly one of Query or Pipeline must be provided. Unlike the
+ * endpoints. Query is required. Unlike the
  * apm/ingestion domains there are no mandatory top-level filters — every
  * aws_cost_reports_v1 row is a cost line item.
  */
@@ -1201,10 +1217,8 @@ export type AwsCurSearchRequest = {
      * Extra filters to apply on the cost report rows.
      */
     filters?: string;
-    pipeline?: SqlPipeline;
     /**
-     * GCQL query to filter cost report rows. Either `query` or `pipeline`
-     * must be provided.
+     * GCQL query to filter cost report rows.
      */
     query?: string;
     /**
@@ -1238,10 +1252,8 @@ export type AwsCurSearchTimeSeriesRequest = {
      * Extra filters to apply on the cost report rows.
      */
     filters?: string;
-    pipeline?: SqlPipeline;
     /**
-     * GCQL query to filter cost report rows. Either `query` or `pipeline`
-     * must be provided.
+     * GCQL query to filter cost report rows.
      */
     query?: string;
     /**
@@ -1253,6 +1265,46 @@ export type AwsCurSearchTimeSeriesRequest = {
      */
     start: string;
     valueField?: string;
+};
+
+export type BackendFeatures = {
+    allowAIFeatures?: boolean;
+    allowCodingAgentIntegrations?: boolean;
+    allowLinearConnector?: boolean;
+    effectiveAIFeaturesEnabled?: boolean;
+    /**
+     * EffectiveSemanticIntelligenceEnabled is true only on a backend that advertises the
+     * semantic-intelligence feature, with AI allowed and not opted out and the Semantic Intelligence switch on.
+     */
+    effectiveSemanticIntelligenceEnabled?: boolean;
+    /**
+     * InvestigationsEnabled is the organization's Investigations setting, set only on a backend that runs
+     * investigations with AI effectively enabled.
+     */
+    investigationsEnabled?: boolean;
+};
+
+export type BackendInfo = {
+    backendId?: string;
+    backendName?: string;
+    backendProperties?: Properties;
+    /**
+     * Cloud is the cloud provider the backend runs on (e.g. AWS, GCP), set only for an online backend
+     * that has reported its settings.
+     */
+    cloud?: string;
+    config?: BackendFeatures;
+    deploymentVersion?: string;
+    /**
+     * Features is the portal-advertised feature list
+     */
+    features?: Array<string>;
+    inCloud?: boolean;
+    licensed?: boolean;
+    name?: string;
+    online?: boolean;
+    searchSettings?: SearchSettings;
+    status?: string;
 };
 
 export type BackendSettings = {
@@ -1289,6 +1341,29 @@ export type BaseQuery = {
     relativeTimerange?: RelativeTimerange;
     rollup?: Rollup;
     sqlPipeline?: SqlPipeline;
+};
+
+export type BatchCreateMonitorsError = {
+    /**
+     * Code and Details mirror the single-save error contract
+     * (respondMonitorError) so the UI can render the same formatted, per-field
+     * toast for a failed batch item. Both are optional for backward
+     * compatibility: older clients keep reading Message.
+     */
+    Code?: string;
+    Details?: unknown;
+    Message?: string;
+    Title?: string;
+};
+
+export type BatchCreateMonitorsRequest = {
+    monitors?: Array<MonitorModel>;
+};
+
+export type BatchCreateMonitorsResponse = {
+    CreatedCount?: number;
+    Errors?: Array<BatchCreateMonitorsError>;
+    FailedCount?: number;
 };
 
 /**
@@ -1345,6 +1420,21 @@ export type BatchDashboardsResponse = {
     errors?: Array<BatchDashboardsError>;
     failedCount?: number;
     updatedCount?: number;
+};
+
+export type BatchDeleteMonitorsError = {
+    Message?: string;
+    Title?: string;
+};
+
+export type BatchDeleteMonitorsRequest = {
+    MonitorUUIDs?: Array<string>;
+};
+
+export type BatchDeleteMonitorsResponse = {
+    DeleteCount?: number;
+    Errors?: Array<BatchDeleteMonitorsError>;
+    FailedCount?: number;
 };
 
 export type BatchGetMonitorsError = {
@@ -1426,6 +1516,34 @@ export type BatchUpdateMonitorTagsV2Response = {
      * Every monitor not in errors, including those whose tags already matched.
      */
     updatedCount?: number;
+};
+
+export type BatchUpdatePauseStateMonitorsError = {
+    /**
+     * Code and Details mirror the single-save error contract
+     * (respondMonitorError) so the UI can render the same formatted, per-field
+     * toast for a failed pause/resume. Both are optional for backward
+     * compatibility: older clients keep reading Message.
+     */
+    Code?: string;
+    Details?: unknown;
+    Message?: string;
+    Title?: string;
+};
+
+export type BatchUpdatePauseStateMonitorsResponse = {
+    Errors?: Array<BatchUpdatePauseStateMonitorsError>;
+    FailedCount?: number;
+    UpdatedCount?: number;
+};
+
+export type BatchUpdatePausedStateMonitorsRequest = {
+    MonitorUUIDs?: Array<string>;
+};
+
+export type BillingMethodResponse = {
+    billingMethod?: string;
+    plan?: string;
 };
 
 /**
@@ -1541,6 +1659,32 @@ export type CiTestReport = {
     span_id: string;
     span_name?: string;
     trace_id: string;
+};
+
+export type CardinalityEnriched = {
+    description?: string;
+    keys?: Array<string>;
+    name?: string;
+    percentage?: number;
+    type?: string;
+    unit?: string;
+    value?: number;
+};
+
+export type CardinalityRequest = {
+    end?: string;
+    filter?: string;
+    gcqlFilter?: string;
+    limit?: number;
+    offset?: number;
+    sources?: Array<Condition>;
+    start?: string;
+};
+
+export type CardinalityResponse = {
+    done?: boolean;
+    metrics?: Array<CardinalityEnriched>;
+    total?: number;
 };
 
 /**
@@ -2065,6 +2209,36 @@ export type ConfigBase = {
     version?: number;
 };
 
+export type Configmap = {
+    cluster?: string;
+    creationTime?: string;
+    env?: string;
+    id?: string;
+    keys?: Array<string>;
+    name?: string;
+    namespace?: string;
+    resourceVersion?: string;
+};
+
+export type ConfigmapsListRequest = {
+    clusters?: Array<string>;
+    end?: string;
+    limit?: number;
+    name?: string;
+    namespaces?: Array<string>;
+    order?: string;
+    search?: string;
+    skip?: number;
+    sortBy?: string;
+    sources?: Array<Condition>;
+    start?: string;
+};
+
+export type ConfigmapsListResponse = {
+    configmaps?: Array<Configmap>;
+    totalCount?: number;
+};
+
 /**
  * Configuration describes the set of Prometheus-style relabeling rules
  * applied by a Relabeler to incoming time series.
@@ -2534,6 +2708,26 @@ export type ConnectorValidationViolation = {
      * The offending scope, event or URL, when there is one.
      */
     value?: string;
+};
+
+export type ContainerInfo = {
+    containerId?: string;
+    exitCode?: number;
+    finishedAt?: string;
+    message?: string;
+    name?: string;
+    reason?: string;
+    startedAt?: string;
+    status?: string;
+};
+
+export type ControlledBy = {
+    apiVersion?: string;
+    blockOwnerDeletion?: boolean;
+    controller?: boolean;
+    kind?: string;
+    name?: string;
+    uid?: string;
 };
 
 export type ConversionResultItem = {
@@ -3028,6 +3222,13 @@ export type CreateMonitorV2Request = {
     spec?: V2MonitorSpec;
 };
 
+/**
+ * CreateMonitorV2Response is the 201 body (v1 calls the same value "monitorId").
+ */
+export type CreateMonitorV2Response = {
+    uuid?: string;
+};
+
 export type CreateNotificationRouteRequest = {
     /**
      * The name of the notification route
@@ -3049,6 +3250,12 @@ export type CreateNotificationRouteResponse = {
      * The ID of the created route
      */
     id?: string;
+};
+
+export type CreateOrUpdateTenantRequest = {
+    approvedDomains?: Array<string>;
+    autoJoin?: boolean;
+    tenantName?: string;
 };
 
 export type CreatePersonalAccessTokenRequest = {
@@ -3245,6 +3452,33 @@ export type Creator = {
     email?: string;
     handle?: string;
     name?: string;
+};
+
+export type CronJobItem = {
+    cluster?: string;
+    creationTimestamp?: string;
+    env?: string;
+    id?: string;
+    lastScheduleTime?: string;
+    name?: string;
+    namespace?: string;
+    resourceVersion?: string;
+    schedule?: string;
+    suspend?: string;
+    warnings?: Array<Warning>;
+    workloadName?: string;
+};
+
+export type CronJobListRequest = {
+    Sources?: Array<Condition>;
+    clusters?: Array<string>;
+    end?: string;
+    namespaces?: Array<string>;
+    start?: string;
+};
+
+export type CronJobListResponse = {
+    cronJobs?: Array<CronJobItem>;
 };
 
 export type CurrentStatsRequest = {
@@ -3549,6 +3783,34 @@ export type DdMetricInactiveBucket = {
     metrics?: Array<TaggedMetric>;
 };
 
+export type DaemonSet = {
+    available?: number;
+    cluster?: string;
+    conditions?: Array<K8sNodeCondition>;
+    creationTime?: string;
+    desired?: number;
+    env?: string;
+    id?: string;
+    name?: string;
+    namespace?: string;
+    ready?: number;
+    resourceVersion?: string;
+    warnings?: Array<Warning>;
+    workloadName?: string;
+};
+
+export type DaemonSetsListRequest = {
+    clusters?: Array<string>;
+    end?: string;
+    namespaces?: Array<string>;
+    sources?: Array<Condition>;
+    start?: string;
+};
+
+export type DaemonSetsListResponse = {
+    daemonSets?: Array<DaemonSet>;
+};
+
 /**
  * DashboardFiltersRequest is the POST /api/dashboards/filters request body.
  */
@@ -3735,11 +3997,43 @@ export type DeleteSyntheticTestResponse = {
     [key: string]: unknown;
 };
 
+export type Deployment = {
+    available?: number;
+    cluster?: string;
+    conditions?: Array<K8sNodeCondition>;
+    creationTime?: string;
+    desired?: number;
+    env?: string;
+    id?: string;
+    name?: string;
+    namespace?: string;
+    ready?: number;
+    resourceVersion?: string;
+    warnings?: Array<Warning>;
+    workloadName?: string;
+};
+
+export type DeploymentsListRequest = {
+    clusters?: Array<string>;
+    end?: string;
+    namespaces?: Array<string>;
+    sources?: Array<Condition>;
+    start?: string;
+};
+
+export type DeploymentsListResponse = {
+    deployments?: Array<Deployment>;
+};
+
 export type Description = {
     defaults?: unknown;
     options?: unknown;
     supported_actions?: Array<string>;
     version?: number;
+};
+
+export type Details = {
+    name?: string;
 };
 
 /**
@@ -3938,12 +4232,50 @@ export type EntitiesSearchRequest = {
     sources?: Array<Condition>;
 };
 
+export type EntitiySearchResponse = {
+    categoriesHasMore?: {
+        [key: string]: boolean;
+    };
+    items?: Array<EntitySearchResultItem>;
+};
+
 export type EntityPolicyRef = {
     name?: string;
     uuid?: string;
 };
 
+export type EntitySearchRequest = {
+    category?: string;
+    end?: string;
+    limit?: number;
+    limitPerCategory?: number;
+    offset?: number;
+    sources?: Array<Condition>;
+    text?: string;
+};
+
+export type EntitySearchResultItem = {
+    category?: string;
+    cluster?: string;
+    env?: string;
+    matchType?: string;
+    matchedKey?: string;
+    matchedValue?: string;
+    name?: string;
+    namespace?: string;
+    uid?: string;
+    workload?: string;
+};
+
 export type EnvType = string;
+
+export type ErrorMetricsRequest = {
+    bucketResolution?: string;
+    conditions?: Array<Condition>;
+    end?: string;
+    sources?: Array<Condition>;
+    start?: string;
+};
 
 /**
  * ErrorResponse is the canonical error body returned by HTTP handlers.
@@ -4127,12 +4459,54 @@ export type EventDetails = {
     timestamp?: string;
 };
 
+export type EventFiltersRequest = {
+    conditions?: Array<Condition>;
+    /**
+     * End time of the request range
+     */
+    end: string;
+    group?: Group;
+    limitPerCategory?: number;
+    query?: string;
+    sources?: Array<Condition>;
+    /**
+     * Start time of the request range
+     */
+    start: string;
+};
+
+export type EventFiltersResponse = {
+    cluster?: Array<GenericFiltersItem>;
+    instance?: Array<GenericFiltersItem>;
+    namespace?: Array<GenericFiltersItem>;
+    object_kind?: Array<GenericFiltersItem>;
+    reason?: Array<GenericFiltersItem>;
+    type?: Array<GenericFiltersItem>;
+    workload?: Array<GenericFiltersItem>;
+};
+
 export type EventRequest = {
     client_id?: string;
     event_name?: string;
     params?: {
         [key: string]: unknown;
     };
+};
+
+export type EventResponse = {
+    count?: number;
+    firstSeen?: string;
+    instance?: string;
+    involvedObjectUid?: string;
+    lastSeen?: string;
+    message?: string;
+    namespace?: string;
+    object_kind?: string;
+    reason?: string;
+    timestamp?: string;
+    type?: string;
+    uid?: string;
+    workload?: string;
 };
 
 /**
@@ -4178,7 +4552,6 @@ export type EventsSearchRequest = {
      * Extra filters to apply on the events
      */
     filters?: string;
-    pipeline?: SqlPipeline;
     /**
      * GCQL Query to filter events
      */
@@ -4211,7 +4584,6 @@ export type EventsSearchTimeSeriesRequest = {
      * Extra filters to apply on the events
      */
     filters?: string;
-    pipeline?: SqlPipeline;
     /**
      * GCQL Query to filter events
      */
@@ -4234,6 +4606,31 @@ export type EventsSearchTimeSeriesRequest = {
      * named "metric_name" — it would collide with the synthetic label.
      */
     valueField?: string;
+};
+
+export type EventsVelocity = {
+    type?: string;
+    velocity?: Array<SamplePair>;
+};
+
+export type EventsVelocityRequestParams = {
+    bucketResolution?: string;
+    conditions?: Array<Condition>;
+    /**
+     * End time of the request range
+     */
+    end: string;
+    group?: Group;
+    query?: string;
+    sources?: Array<Condition>;
+    /**
+     * Start time of the request range
+     */
+    start: string;
+};
+
+export type EventsVelocityResponse = {
+    velocities?: Array<EventsVelocity>;
 };
 
 export type EvidenceRequest = {
@@ -4290,6 +4687,11 @@ export type ExecutedQuery = {
     status?: string;
     window?: string;
 };
+
+/**
+ * Taken from https://github.com/grafana/grafana-api-golang-client/blob/master/alerting_alert_rule.go#L48-L58
+ */
+export type ExecutionErrorState = string;
 
 /**
  * ExecutionPolicy defines model for ExecutionPolicy.
@@ -4607,6 +5009,11 @@ export type FindingRetraction = {
     reason?: string;
 };
 
+export type FormattedEvaluationError = {
+    message?: string;
+    title?: string;
+};
+
 /**
  * FunnelAssetEntry maps one asset — or one dashboard widget — to the funnel stage
  * it reached, with the queries that were executed as evidence.
@@ -4654,6 +5061,38 @@ export type GenericFiltersItem = {
 
 export type GetBackendSettingsResponse = {
     settings?: BackendSettings;
+};
+
+export type GetContainerInfoParams = {
+    conditions?: Array<Condition>;
+    end?: string;
+    sources?: Array<Condition>;
+    start?: string;
+};
+
+export type GetContainerInfoResponse = {
+    commitHash?: string;
+    containerEnv?: JsonString;
+    containerImage?: string;
+    containerName?: string;
+    containerStartedAt?: string;
+    namespace?: string;
+    nodeName?: string;
+    ownerKind?: string;
+    podName?: string;
+    repositoryUrl?: string;
+    resourceVersion?: string;
+    uid?: string;
+};
+
+export type GetContextEventsParams = {
+    end?: string;
+    k8sobjects?: Array<K8sObject>;
+    nodeName?: string;
+    sortBy?: string;
+    sortOrder?: string;
+    sources?: Array<Condition>;
+    start?: string;
 };
 
 export type GetCurrentPlanResponse = {
@@ -4769,6 +5208,56 @@ export type GetEventsOverTimeResponse = {
     warningIndicator?: boolean;
 };
 
+export type GetEventsResponse = {
+    events?: Array<EventResponse>;
+    isLimitReached?: boolean;
+    warningIndicator?: boolean;
+};
+
+export type GetHostInfoParams = {
+    conditions?: Array<Condition>;
+    end?: string;
+    sources?: Array<Condition>;
+};
+
+export type GetHostInfoResponse = {
+    hosts?: Array<HostInfo>;
+};
+
+export type GetHostInfoWithResourcesParams = {
+    conditions?: Array<Condition>;
+    end?: string;
+    limit?: number;
+    nameFilter?: string;
+    order?: string;
+    sortBy?: string;
+    sources?: Array<Condition>;
+};
+
+export type GetHostInfoWithResourcesResponse = {
+    hosts?: Array<HostInfoWithResources>;
+    totalCount?: number;
+};
+
+export type GetInstancesQueryRequest = {
+    bucketResolution?: string;
+    conditions?: Array<Condition>;
+    end?: string;
+    group?: Group;
+    limit?: number;
+    order?: string;
+    query?: string;
+    skip?: number;
+    sortBy?: string;
+    sources?: Array<Condition>;
+    start?: string;
+};
+
+export type GetInstancesResponse = {
+    hasMonitors?: boolean;
+    results?: Array<InstanceResult>;
+};
+
 export type GetInvestigationResponse = {
     /**
      * Each participant's assessment on this node, its evidence embedding the cited findings; an empty collection is [].
@@ -4821,6 +5310,18 @@ export type GetInvestigationTreeResponse = {
     participants: Array<InvestigationAuthor>;
 };
 
+export type GetJobsListRequest = {
+    clusters?: Array<string>;
+    end?: string;
+    namespaces?: Array<string>;
+    sources?: Array<Condition>;
+    start?: string;
+};
+
+export type GetJobsListResponse = {
+    jobs?: Array<JobItem>;
+};
+
 export type GetMemberResponse = {
     created?: string;
     dataScope?: AdvancedDataScope;
@@ -4831,6 +5332,38 @@ export type GetMemberResponse = {
     owner?: boolean;
     policies?: Array<EntityPolicyRef>;
     roleType?: string;
+};
+
+export type GetMessagingApisListResponse = {
+    isLimitReached?: boolean;
+    resources?: Array<MessagingApisResponseItem>;
+};
+
+export type GetNodeInfoParams = {
+    conditions?: Array<Condition>;
+    end?: string;
+    limit?: number;
+    sources?: Array<Condition>;
+    uid?: string;
+};
+
+export type GetNodeInfoResponse = {
+    nodes?: Array<NodeInfo>;
+};
+
+export type GetNodeInfoWithResourcesParams = {
+    conditions?: Array<Condition>;
+    end?: string;
+    limit?: number;
+    nameFilter?: string;
+    order?: string;
+    sortBy?: string;
+    sources?: Array<Condition>;
+};
+
+export type GetNodeInfoWithResourcesResponse = {
+    nodes?: Array<NodeInfoWithResources>;
+    totalCount?: number;
 };
 
 /**
@@ -5262,6 +5795,63 @@ export type Group = {
 export type GroupOp = string;
 
 /**
+ * GroupedRowChecksSettings moves the exact comparisons of filters that carry a text-index
+ * prefilter into one identity() per AND. ClickHouse then counts them as one condition
+ * toward the 32-element limit (26.8 and earlier) for combining skip indexes across OR, so
+ * the prefilters keep pruning. Results don't change.
+ */
+export type GroupedRowChecksSettings = {
+    logs?: boolean;
+    traces?: boolean;
+};
+
+export type HostInfo = {
+    attributes?: {
+        [key: string]: string;
+    };
+    cloudProvider?: string;
+    cluster?: string;
+    env?: string;
+    hostName?: string;
+    instanceId?: string;
+    instanceType?: string;
+    labels?: {
+        [key: string]: string;
+    };
+    lastBooted?: string;
+    metadata?: {
+        [key: string]: string;
+    };
+    name?: string;
+    privateIps?: Array<string>;
+    publicIps?: Array<string>;
+    region?: string;
+};
+
+export type HostInfoWithResources = {
+    cloudName?: string;
+    cloudProvider?: string;
+    cluster?: string;
+    cpuCapacity?: number;
+    cpuUsage?: number;
+    cpuUsagePercent?: number;
+    diskSize?: number;
+    diskUsage?: number;
+    diskUsagePercent?: number;
+    env?: string;
+    hostName?: string;
+    instanceId?: string;
+    instanceType?: string;
+    lastBooted?: string;
+    memoryCapacity?: number;
+    memoryUsed?: number;
+    memoryUsedPercent?: number;
+    name?: string;
+    region?: string;
+    uid?: string;
+};
+
+/**
  * HttpRequest defines model for HttpRequest.
  */
 export type HttpRequest = {
@@ -5342,7 +5932,7 @@ export type IngestionKeyResult = {
 
 /**
  * IngestionMeasurementsSearchRequest is the request body for the ingestion measurements
- * search endpoint. Exactly one of Query or Pipeline must be provided; the GCQL must
+ * search endpoint. Query is required; the GCQL must
  * contain a top-level signal_type filter and a top-level pipeline_stage filter.
  */
 export type IngestionMeasurementsSearchRequest = {
@@ -5354,10 +5944,8 @@ export type IngestionMeasurementsSearchRequest = {
      * Extra filters to apply on the ingestion measurements.
      */
     filters?: string;
-    pipeline?: SqlPipeline;
     /**
-     * GCQL query to filter ingestion measurements. Either `query` or
-     * `pipeline` must be provided. The query MUST include exactly one
+     * GCQL query to filter ingestion measurements. The query MUST include exactly one
      * top-level `signal_type` filter and exactly one top-level
      * `pipeline_stage` filter.
      */
@@ -5392,10 +5980,8 @@ export type IngestionMeasurementsSearchTimeSeriesRequest = {
      * Extra filters to apply on the ingestion measurements.
      */
     filters?: string;
-    pipeline?: SqlPipeline;
     /**
-     * GCQL query to filter ingestion measurements. Either `query` or
-     * `pipeline` must be provided. The query MUST include exactly one
+     * GCQL query to filter ingestion measurements. The query MUST include exactly one
      * top-level `signal_type` filter and exactly one top-level
      * `pipeline_stage` filter.
      */
@@ -5610,6 +6196,81 @@ export type InstallCatalogDashboardRequest = {
 
 export type InstallIntegrationResponse = {
     id?: string;
+    type?: string;
+};
+
+export type InstallationIdResponse = {
+    id?: string;
+};
+
+export type InstanceResult = {
+    active?: boolean;
+    alertingPercent?: number;
+    category?: MonitorCategory;
+    contextLabels?: Array<string>;
+    createdAt?: string;
+    createdBy?: number;
+    createdByEmail?: string;
+    description?: string;
+    executionErrorState?: ExecutionErrorState;
+    fingerprint?: string;
+    firstFiringStart?: string;
+    header?: string;
+    instanceId?: string;
+    interval?: MonitorInterval;
+    isPaused?: boolean;
+    labels?: {
+        [key: string]: string;
+    };
+    labelsMapping?: StringMap;
+    lastFiringStart?: string;
+    lastResolved?: string;
+    lastStateStart?: string;
+    measurementType?: string;
+    model?: MonitorModelWithLegacyFields;
+    monitorId?: string;
+    noDataState?: NoDataState;
+    reducer?: ReducerType;
+    resourceLabels?: Array<string>;
+    severity?: string;
+    silenced?: boolean;
+    silences?: Array<Silence>;
+    state?: string;
+    template?: string;
+    thresholdInputVelocity?: Array<SamplePair>;
+    title?: string;
+    trigger?: MonitorTrigger;
+    updatedAt?: string;
+    velocity?: Array<SamplePair>;
+};
+
+export type InstancesFiltersRequest = {
+    bucketResolution?: string;
+    conditions?: Array<Condition>;
+    end?: string;
+    group?: Group;
+    query?: string;
+    required?: Array<Column>;
+    sources?: Array<Condition>;
+    start?: string;
+};
+
+export type Integration = {
+    can_notify?: boolean;
+    can_query?: boolean;
+    can_setup_webhook?: boolean;
+    description?: string;
+    details?: Details;
+    display_name?: string;
+    handler?: string;
+    id?: string;
+    installation_time?: string;
+    installed?: boolean;
+    installed_by?: string;
+    last_alert_received?: string;
+    last_pull_time?: string;
+    linked?: boolean;
+    supports_webhook?: boolean;
     type?: string;
 };
 
@@ -6135,6 +6796,13 @@ export type InviteeDetails = {
     role?: string;
 };
 
+export type IsLatestVersionResponse = {
+    features?: Array<string>;
+    isLatestMajorVersion?: boolean;
+    isLatestVersion?: boolean;
+    version?: string;
+};
+
 /**
  * IssueContextResponse extends the migration issue with stored member query pairs.
  */
@@ -6195,7 +6863,6 @@ export type IssuesSearchRequest = {
      * Extra filters to apply on the issues
      */
     filters?: string;
-    pipeline?: SqlPipeline;
     /**
      * GCQL Query to filter issues
      */
@@ -6224,7 +6891,6 @@ export type IssuesSearchTimeSeriesRequest = {
      * Extra filters to apply on the issues
      */
     filters?: string;
-    pipeline?: SqlPipeline;
     /**
      * GCQL Query to filter issues
      */
@@ -6247,6 +6913,29 @@ export type IssuesSearchTimeSeriesRequest = {
      * named "metric_name" — it would collide with the synthetic label.
      */
     valueField?: string;
+};
+
+export type JsonString = {
+    [key: string]: unknown;
+};
+
+export type JobItem = {
+    cluster?: string;
+    completedAt?: string;
+    completions?: number;
+    conditions?: Array<K8sNodeCondition>;
+    creationTimestamp?: string;
+    desiredCompletions?: number;
+    duration?: number;
+    env?: string;
+    id?: string;
+    name?: string;
+    namespace?: string;
+    resourceVersion?: string;
+    startedAt?: string;
+    status?: string;
+    warnings?: Array<Warning>;
+    workloadName?: string;
 };
 
 /**
@@ -6277,6 +6966,14 @@ export type JoinCondition = {
     rightColumn?: Column;
 };
 
+export type JoinTenantRequest = {
+    tenantUuid?: string;
+};
+
+export type JoinTenantResponse = {
+    message?: string;
+};
+
 /**
  * JoinType defines the type of SQL join operation.
  */
@@ -6288,6 +6985,64 @@ export type JoinType = string;
 export type JsonUnpack = {
     prefix?: string;
     sourceColumn?: string;
+};
+
+export type K8sListClustersRequest = {
+    conditions?: Array<Condition>;
+    end?: string;
+    start?: string;
+};
+
+export type K8sListClustersResponse = {
+    clusters?: Array<string>;
+};
+
+export type K8sNodeCondition = {
+    lastHeartbeatTime?: string;
+    lastProbeTime?: string;
+    lastTransitionTime?: string;
+    message?: string;
+    reason?: string;
+    status?: string;
+    type?: string;
+};
+
+export type K8sNodeResourceWire = {
+    resource?: string;
+    velocity?: Array<SamplePair>;
+};
+
+/**
+ * Documents NodeResourcesResponse: api.SamplePair has the same JSON as Prometheus' model.SamplePair.
+ */
+export type K8sNodeResourcesWire = {
+    resources?: Array<K8sNodeResourceWire>;
+};
+
+export type K8sObject = {
+    name?: string;
+    namespace?: string;
+};
+
+export type K8sObjectCondition = {
+    lastTransitionTime?: string;
+    lastUpdateTime?: string;
+    message?: string;
+    reason?: string;
+    status?: string;
+    type?: string;
+};
+
+export type K8sPodResourceWire = {
+    resource?: string;
+    velocity?: Array<SamplePair>;
+};
+
+/**
+ * Documents PodResourcesResponse: api.SamplePair has the same JSON as Prometheus' model.SamplePair.
+ */
+export type K8sPodResourcesWire = {
+    resources?: Array<K8sPodResourceWire>;
 };
 
 export type KeepConfig = {
@@ -6352,6 +7107,14 @@ export type LabelSettings = {
     extraLabels?: {
         [key: string]: string;
     };
+};
+
+export type LatencyMetricsRequest = {
+    bucketResolution?: string;
+    conditions?: Array<Condition>;
+    end?: string;
+    sources?: Array<Condition>;
+    start?: string;
 };
 
 /**
@@ -6618,6 +7381,14 @@ export type ListApisErrorsRequest = {
     start?: string;
 };
 
+export type ListApisErrorsRequestV2 = {
+    bucketResolution?: string;
+    conditions?: Array<Condition>;
+    end?: string;
+    sources?: Array<Condition>;
+    start?: string;
+};
+
 export type ListApisErrorsResponse = {
     velocities?: Array<MetricVelocity>;
 };
@@ -6631,7 +7402,23 @@ export type ListApisFiltersRequestParams = {
     start?: string;
 };
 
+export type ListApisFiltersRequestParamsV2 = {
+    conditions?: Array<Condition>;
+    end?: string;
+    required?: Array<Column>;
+    sources?: Array<Condition>;
+    start?: string;
+};
+
 export type ListApisLatenciesRequest = {
+    bucketResolution?: string;
+    conditions?: Array<Condition>;
+    end?: string;
+    sources?: Array<Condition>;
+    start?: string;
+};
+
+export type ListApisLatenciesRequestV2 = {
     bucketResolution?: string;
     conditions?: Array<Condition>;
     end?: string;
@@ -6641,6 +7428,14 @@ export type ListApisLatenciesRequest = {
 
 export type ListApisLatenciesResponse = {
     velocities?: Array<MetricVelocity>;
+};
+
+export type ListApisMessagingRequestsRequest = {
+    bucketResolution?: string;
+    conditions?: Array<Condition>;
+    end?: string;
+    sources?: Array<Condition>;
+    start?: string;
 };
 
 export type ListApisRequest = {
@@ -6654,7 +7449,26 @@ export type ListApisRequest = {
     start?: string;
 };
 
+export type ListApisRequestV2 = {
+    conditions?: Array<Condition>;
+    end?: string;
+    limit?: number;
+    order?: string;
+    skip?: number;
+    sortBy?: string;
+    sources?: Array<Condition>;
+    start?: string;
+};
+
 export type ListApisRequestsRequest = {
+    bucketResolution?: string;
+    conditions?: Array<Condition>;
+    end?: string;
+    sources?: Array<Condition>;
+    start?: string;
+};
+
+export type ListApisRequestsRequestV2 = {
     bucketResolution?: string;
     conditions?: Array<Condition>;
     end?: string;
@@ -6694,6 +7508,31 @@ export type ListApisResponseItem = {
     totalRequests?: number;
 };
 
+export type ListApisResponseItemV2 = {
+    clients?: Array<ApiEntity>;
+    cluster?: string;
+    env?: string;
+    errorRate?: number;
+    id?: string;
+    isCrossAz?: boolean;
+    isEncrypted?: boolean;
+    isExternal?: boolean;
+    isPii?: boolean;
+    p50?: number;
+    p95?: number;
+    requestRate?: number;
+    resourceId?: string;
+    resourceName?: string;
+    resourceType?: ProtocolType;
+    server?: ApiEntity;
+    subType?: string;
+};
+
+export type ListApisResponseV2 = {
+    isLimitReached?: boolean;
+    resources?: Array<ListApisResponseItemV2>;
+};
+
 export type ListAssetsByTypeResponse = {
     /**
      * List of assets.
@@ -6724,6 +7563,17 @@ export type ListConnectedAppsResponse = {
     connectedApps?: Array<ConnectedAppListItemWithRoutesResponse>;
 };
 
+export type ListFiltersRequest = {
+    end?: string;
+    start?: string;
+};
+
+export type ListFiltersResponse = {
+    clusters?: Array<string>;
+    env_types?: Array<string>;
+    envs?: Array<string>;
+};
+
 export type ListIngestionKeysRequest = {
     /**
      * Name of the ingestion key to filter by
@@ -6737,6 +7587,10 @@ export type ListIngestionKeysRequest = {
      * Type of the ingestion key to filter by
      */
     type?: string;
+};
+
+export type ListIntegrationsResponse = {
+    integrations?: Array<Integration>;
 };
 
 /**
@@ -6807,6 +7661,22 @@ export type ListIssuesResponse = {
     total: number;
 };
 
+export type ListMessagingApisLagRequest = {
+    bucketResolution?: string;
+    conditions?: Array<Condition>;
+    end?: string;
+    sources?: Array<Condition>;
+    start?: string;
+};
+
+export type ListMessagingApisLatenciesRequest = {
+    bucketResolution?: string;
+    conditions?: Array<Condition>;
+    end?: string;
+    sources?: Array<Condition>;
+    start?: string;
+};
+
 export type ListMigrationCloudIntegrationsResponse = {
     /**
      * The list of cloud integrations.
@@ -6840,11 +7710,75 @@ export type ListNamespacesResponse = {
     namespaces?: Array<string>;
 };
 
+export type ListNodesRequest = {
+    conditions?: Array<Condition>;
+    end?: string;
+    sources?: Array<Condition>;
+    start?: string;
+};
+
+export type ListNodesResponse = {
+    nodes?: Array<string>;
+};
+
 export type ListNotificationRoutesRequest = {
     /**
      * Freetext search on route name
      */
     query?: string;
+};
+
+export type ListPvcsRequest = {
+    conditions?: Array<Condition>;
+    end?: string;
+    sources?: Array<Condition>;
+    start?: string;
+};
+
+export type ListPvcsResponse = {
+    pvcs?: Array<string>;
+};
+
+export type ListResourceResponseItem = {
+    cluster?: string;
+    errorRate?: number;
+    id?: string;
+    isExternal?: boolean;
+    name?: string;
+    namespace?: string;
+    p50?: number;
+    p95?: number;
+    requestsRate?: number;
+    resourceId?: string;
+    resourceType?: ProtocolType;
+    role?: string;
+    spans?: number;
+    subType?: string;
+    workloadName?: string;
+};
+
+export type ListResourcesRequest = {
+    conditions?: Array<Condition>;
+    end?: string;
+    limit?: number;
+    order?: string;
+    sortBy?: string;
+    sources?: Array<Condition>;
+    start?: string;
+};
+
+export type ListResourcesResponse = {
+    isLimitReached?: boolean;
+    resources?: Array<ListResourceResponseItem>;
+};
+
+export type ListSourcesRequest = {
+    conditions?: Array<Condition>;
+    required?: Array<Column>;
+};
+
+export type ListSourcesResponse = {
+    [key: string]: Array<string>;
 };
 
 export type LogAttributesResponse = {
@@ -7025,6 +7959,8 @@ export type LogsInsightsRequestParams = {
     threshold?: number;
 };
 
+export type LogsKeysResponse = Array<Column>;
+
 /**
  * LogsMissingBucket covers units whose log dataset is absent, including the case
  * where the log source they filter on is not ingested into groundcover at all.
@@ -7147,7 +8083,6 @@ export type LogsSearchRequest = {
      * Extra filters to apply on the logs
      */
     filters?: string;
-    pipeline?: SqlPipeline;
     /**
      * GCQL Query to filter logs
      */
@@ -7180,7 +8115,6 @@ export type LogsSearchTimeSeriesRequest = {
      * Extra filters to apply on the logs
      */
     filters?: string;
-    pipeline?: SqlPipeline;
     /**
      * GCQL Query to filter logs
      */
@@ -7419,6 +8353,36 @@ export type MemberWithRoleResponse = {
     LastSeen?: string;
     Owner?: boolean;
     RoleType?: string;
+};
+
+export type MessagingApiEntity = {
+    name?: string;
+    namespace?: string;
+    resolved?: StringBool;
+    type?: string;
+};
+
+export type MessagingApisResponseItem = {
+    clients?: Array<MessagingApiEntity>;
+    cluster?: string;
+    env?: string;
+    errorRate?: number;
+    id?: string;
+    isCrossAz?: boolean;
+    isEncrypted?: boolean;
+    isExternal?: boolean;
+    isPii?: boolean;
+    lagP50?: number;
+    lagP95?: number;
+    laggedMessages?: number;
+    p50?: number;
+    p95?: number;
+    partitions?: number;
+    requestRate?: number;
+    resourceIds?: Array<string>;
+    resourceName?: string;
+    resourceType?: ProtocolType;
+    server?: ApiEntity;
 };
 
 /**
@@ -7971,6 +8935,8 @@ export type Monitor = {
     type?: string;
 };
 
+export type MonitorCategory = string;
+
 export type MonitorDetailsResponse = {
     /**
      * Monitor definition YAML.
@@ -7981,6 +8947,42 @@ export type MonitorDetailsResponse = {
      */
     isProvisioned?: boolean;
 };
+
+export type MonitorInstanceTimelineRequest = {
+    bucketResolution?: string;
+    conditions?: Array<Condition>;
+    end?: string;
+    sources?: Array<Condition>;
+    start?: string;
+};
+
+export type MonitorInstanceTimelineResponse = {
+    resource?: string;
+    results?: MetricVelocityWithLabels;
+};
+
+export type MonitorInstancesSummary = {
+    alertingCount?: number;
+    avgEvaluationDurationSeconds?: number;
+    firstFiringStart?: string;
+    fullySilenced?: boolean;
+    lastEvaluationError?: string;
+    lastEvaluationErrorTimestamp?: string;
+    lastEvaluationTimestamp?: string;
+    lastFiringStart?: string;
+    lastResolved?: string;
+    lastStateStart?: string;
+    maxEvaluationDurationSeconds?: number;
+    minEvaluationDurationSeconds?: number;
+    monitorId?: string;
+    silenced?: boolean;
+    state?: string;
+};
+
+/**
+ * MonitorInterval is embedded in other types, not directly exposed
+ */
+export type MonitorInterval = unknown;
 
 export type MonitorListItem = {
     /**
@@ -8038,6 +9040,14 @@ export type MonitorListResponse = {
  */
 export type MonitorModel = unknown;
 
+export type MonitorModelWithLegacyFields = {
+    queries?: Array<BaseQuery>;
+    query?: string;
+    reducers?: Array<ReducerModel>;
+    thresholds?: Array<Threshold>;
+    type?: MonitorType;
+};
+
 /**
  * MonitorOptions represents options for a monitor
  */
@@ -8067,6 +9077,8 @@ export type MonitorOptions = {
     variables?: Array<MonitorVariable>;
 };
 
+export type MonitorOriginType = string;
+
 /**
  * MonitorRevisionsResponse is a page of revisions, newest first.
  */
@@ -8084,6 +9096,65 @@ export type MonitorState = {
     };
 };
 
+export type MonitorStatusTimelineRequest = {
+    bucketResolution?: string;
+    conditions?: Array<Condition>;
+    end?: string;
+    sources?: Array<Condition>;
+    start?: string;
+};
+
+export type MonitorStatusTimelineResponse = {
+    results?: Array<MetricVelocityWithLabels>;
+};
+
+export type MonitorSummaryItem = {
+    alertingCount?: number;
+    avgEvaluationDurationSeconds?: number;
+    category?: MonitorCategory;
+    createdAt?: string;
+    createdBy?: number;
+    createdByEmail?: string;
+    description?: string;
+    executionErrorState?: ExecutionErrorState;
+    firstFiringStart?: string;
+    fullySilenced?: boolean;
+    header?: string;
+    interval?: MonitorInterval;
+    isPaused?: boolean;
+    isProvisioned?: boolean;
+    labelsMapping?: StringMap;
+    lastEvaluationError?: string;
+    lastEvaluationErrorFormatted?: FormattedEvaluationError;
+    lastEvaluationErrorTimestamp?: string;
+    lastEvaluationTimestamp?: string;
+    lastFiringStart?: string;
+    lastResolved?: string;
+    lastStateStart?: string;
+    maxEvaluationDurationSeconds?: number;
+    measurementType?: string;
+    minEvaluationDurationSeconds?: number;
+    monitorId?: string;
+    noDataState?: NoDataState;
+    originId?: string;
+    originType?: MonitorOriginType;
+    reducer?: ReducerType;
+    severity?: string;
+    silenced?: boolean;
+    silences?: Array<Silence>;
+    state?: string;
+    template?: string;
+    title?: string;
+    trigger?: MonitorTrigger;
+    updatedAt?: string;
+    uuid?: string;
+};
+
+export type MonitorSummaryResponse = {
+    hasMonitors?: boolean;
+    results?: Array<MonitorSummaryItem>;
+};
+
 /**
  * MonitorThresholds represents thresholds for a monitor
  */
@@ -8095,6 +9166,13 @@ export type MonitorThresholds = {
     warning?: number;
     warning_recovery?: number;
 };
+
+export type MonitorTrigger = {
+    op?: TriggerOp;
+    value?: number;
+};
+
+export type MonitorType = string;
 
 /**
  * MonitorVariable represents a monitor variable
@@ -8139,6 +9217,57 @@ export type MonitorsCatalogItemByPack = {
     monitors?: Array<MonitorsCatalogItem>;
 };
 
+export type MonitorsLabelsDiscoveryRequest = {
+    conditions?: Array<Condition>;
+    end?: string;
+    filter?: string;
+    limitByKey?: number;
+    sources?: Array<Condition>;
+    start?: string;
+};
+
+export type MonitorsLabelsDiscoveryResponse = {
+    results?: Array<MonitorsLabelsDiscoveryResult>;
+};
+
+export type MonitorsLabelsDiscoveryResult = {
+    key?: string;
+    value?: string;
+};
+
+export type MonitorsLabelsKeysRequest = {
+    end?: string;
+    filter?: string;
+    limit?: number;
+    sources?: Array<Condition>;
+    start?: string;
+};
+
+export type MonitorsLabelsKeysResponse = {
+    isLimitReached?: boolean;
+    keys?: Array<Column>;
+};
+
+export type MonitorsLabelsValuesRequest = {
+    conditions?: Array<Condition>;
+    end?: string;
+    filter?: string;
+    key?: string;
+    limit?: number;
+    sources?: Array<Condition>;
+    start?: string;
+};
+
+export type MonitorsLabelsValuesResponse = {
+    isLimitReached?: boolean;
+    key?: string;
+    values?: Array<MonitorsLabelsValuesResult>;
+};
+
+export type MonitorsLabelsValuesResult = {
+    value?: string;
+};
+
 export type MonitorsSearchRequest = {
     /**
      * End time of the request range
@@ -8152,6 +9281,12 @@ export type MonitorsSearchRequest = {
      * Start time of the request range
      */
     start: string;
+};
+
+export type Mount = {
+    mountPath?: string;
+    name?: string;
+    readOnly?: boolean;
 };
 
 /**
@@ -8259,6 +9394,25 @@ export type MysqlActivitySnapshot = {
     truncated?: boolean;
 };
 
+export type NamespaceInfoResponse = {
+    cluster?: string;
+    cpuUsage?: number;
+    env?: string;
+    isDefault?: boolean;
+    isSystemNamespace?: boolean;
+    issueCount?: number;
+    memoryUsage?: number;
+    name?: string;
+    pods?: {
+        [key: string]: number;
+    };
+};
+
+export type NamespacesInfoRequest = {
+    end?: string;
+    sources?: Array<Condition>;
+};
+
 /**
  * NoDataBreakdown drills into units that did not come back fully working.
  *
@@ -8284,6 +9438,141 @@ export type NoDataNeededBucket = {
         [key: string]: number;
     };
     count?: number;
+};
+
+export type NoDataState = string;
+
+export type NodeInfo = {
+    addresses?: Array<Address>;
+    annotations?: {
+        [key: string]: string;
+    };
+    cluster?: string;
+    conditions?: Array<K8sNodeCondition>;
+    containerRuntimeVersion?: string;
+    controlledBy?: Array<ControlledBy>;
+    creationTimestamp?: string;
+    deletionTimestamp?: string;
+    env?: string;
+    instanceType?: string;
+    isDeleted?: boolean;
+    kernelVersion?: string;
+    kubeletVersion?: string;
+    labels?: {
+        [key: string]: string;
+    };
+    name?: string;
+    nodeResourceVersion?: string;
+    nodeUID?: string;
+    os?: string;
+    osImage?: string;
+    pods?: {
+        [key: string]: number;
+    };
+    status?: string;
+    taints?: Array<Taint>;
+    warnings?: Array<Warning>;
+};
+
+export type NodeInfoWithResources = {
+    cluster?: string;
+    cpuAllocatable?: number;
+    cpuUsage?: number;
+    cpuUsagePercent?: number;
+    creationTimestamp?: string;
+    deletionTimestamp?: string;
+    diskSize?: number;
+    diskUsage?: number;
+    diskUsagePercent?: number;
+    env?: string;
+    isDeleted?: boolean;
+    kubeletVersion?: string;
+    memoryAllocatable?: number;
+    memoryUsed?: number;
+    memoryUsedPercent?: number;
+    name?: string;
+    nodeUID?: string;
+    pods?: {
+        [key: string]: number;
+    };
+    status?: string;
+    taints?: Array<Taint>;
+    warnings?: Array<Warning>;
+};
+
+export type NodePodsOverTimeRequestParams = {
+    bucketResolution?: string;
+    conditions?: Array<Condition>;
+    end?: string;
+    sources?: Array<Condition>;
+    start?: string;
+};
+
+export type NodePodsOverTimeResult = {
+    allocatable?: Array<MetricVelocityWithLabels>;
+    capacity?: Array<MetricVelocityWithLabels>;
+    running?: Array<MetricVelocityWithLabels>;
+};
+
+export type NodeResourcesRequest = {
+    bucketDurationSeconds?: BucketDurationSeconds;
+    bucketResolution?: string;
+    end?: string;
+    nodeName?: string;
+    sources?: Array<Condition>;
+    start?: string;
+};
+
+export type NodeUsageAvgResponse = {
+    avg?: number;
+    previous_period_avg?: number;
+};
+
+export type NodeWorkloadDistributionMetric = {
+    resource?: string;
+    velocities?: Array<MetricVelocityWithLabels>;
+};
+
+export type NodeWorkloadDistributionRequestParams = {
+    bucketResolution?: string;
+    end?: string;
+    limit?: number;
+    namespaces?: Array<string>;
+    nodeName?: string;
+    sources?: Array<Condition>;
+    start?: string;
+    workloads?: Array<string>;
+};
+
+export type NodesResourceUsageRequest = {
+    bucketResolution?: string;
+    conditions?: Array<Condition>;
+    end?: string;
+    sources?: Array<Condition>;
+    start?: string;
+};
+
+export type NodesUsageAvgRequest = {
+    end?: string;
+    sources?: Array<Condition>;
+    start?: string;
+};
+
+export type NodesUsageMonthlyAvgRequest = {
+    end?: string;
+    sources?: Array<Condition>;
+    start?: string;
+};
+
+export type NodesUsageMonthlyAvgResponse = {
+    avgUsage?: Array<MetricVelocityWithLabels>;
+};
+
+export type NodesUsageRequest = {
+    bucketResolution?: string;
+    end?: string;
+    sources?: Array<Condition>;
+    start?: string;
 };
 
 /**
@@ -8414,7 +9703,7 @@ export type ObjectInfoResponse = {
     available?: number;
     completedAt?: string;
     completions?: number;
-    conditions?: Array<Condition>;
+    conditions?: Array<K8sObjectCondition>;
     creationTime?: string;
     data?: {
         [key: string]: string;
@@ -8567,6 +9856,45 @@ export type OutcomeCounts = {
     unknown: number;
 };
 
+export type PvcLatencyRequestParams = {
+    bucketResolution?: string;
+    conditions?: Array<Condition>;
+    end?: string;
+    sources?: Array<Condition>;
+    start?: string;
+};
+
+export type PvcLatencyResponse = {
+    reads?: Array<MetricVelocityWithLabels>;
+    writes?: Array<MetricVelocityWithLabels>;
+};
+
+export type PvcOpsRequestParams = {
+    bucketResolution?: string;
+    conditions?: Array<Condition>;
+    end?: string;
+    sources?: Array<Condition>;
+    start?: string;
+};
+
+export type PvcOpsResponse = {
+    reads?: Array<MetricVelocityWithLabels>;
+    writes?: Array<MetricVelocityWithLabels>;
+};
+
+export type PvcThroughputRequestParams = {
+    bucketResolution?: string;
+    conditions?: Array<Condition>;
+    end?: string;
+    sources?: Array<Condition>;
+    start?: string;
+};
+
+export type PvcThroughputResponse = {
+    reads?: Array<MetricVelocityWithLabels>;
+    writes?: Array<MetricVelocityWithLabels>;
+};
+
 /**
  * Pack is a rail grouping for the catalog browse UI, authored in packs.json.
  */
@@ -8684,6 +10012,119 @@ export type PipelineConfigRevision = {
 export type PipelineConfigRevisions = {
     has_next_page?: boolean;
     revisions?: Array<PipelineConfigRevision>;
+};
+
+export type PodContainerInfo = {
+    Mounts?: Array<Mount>;
+    env?: Array<string>;
+    image?: string;
+    imagePullPolicy?: string;
+    name?: string;
+    ports?: Array<string>;
+    started?: boolean;
+    status?: string;
+};
+
+export type PodContainerUsageRequest = {
+    bucketDurationSeconds?: BucketDurationSeconds;
+    bucketResolution?: string;
+    containerName?: string;
+    end?: string;
+    namespace?: string;
+    podName?: string;
+    sources?: Array<Condition>;
+    start?: string;
+};
+
+export type PodInfoResponse = {
+    annotations?: Array<string>;
+    cluster?: string;
+    conditions?: Array<K8sObjectCondition>;
+    containers?: Array<PodContainerInfo>;
+    creationTime?: string;
+    env?: string;
+    initContainers?: Array<PodContainerInfo>;
+    labels?: Array<string>;
+    name?: string;
+    namespace?: string;
+    node?: string;
+    owner?: string;
+    podIp?: string;
+    podIps?: Array<string>;
+    qosClass?: string;
+    resourceVersion?: string;
+    restarts?: number;
+    serviceAccount?: string;
+    status?: string;
+    tolerations?: Array<Toleration>;
+    uid?: string;
+    workload?: string;
+};
+
+export type PodResourceRequest = {
+    bucketDurationSeconds?: BucketDurationSeconds;
+    bucketResolution?: string;
+    end?: string;
+    namespace?: string;
+    podName?: string;
+    sources?: Array<Condition>;
+    start?: string;
+};
+
+export type PodResponse = {
+    cluster?: string;
+    containers?: Array<ContainerInfo>;
+    cpuLimit?: number;
+    cpuUsage?: number;
+    creationTime?: string;
+    deletionTimestamp?: string;
+    env?: string;
+    initContainers?: Array<ContainerInfo>;
+    isDeleted?: boolean;
+    memoryLimit?: number;
+    memoryUsage?: number;
+    name?: string;
+    namespace?: string;
+    node?: string;
+    owner?: string;
+    resourceVersion?: string;
+    restarts?: number;
+    status?: string;
+    uid?: string;
+    warnings?: Array<Warning>;
+    workload?: string;
+};
+
+export type PodsRequest = {
+    clusters?: Array<string>;
+    end?: string;
+    includeActive?: boolean;
+    includeDeleted?: boolean;
+    limit?: number;
+    nameFilter?: string;
+    namespaces?: Array<string>;
+    nodeNames?: Array<string>;
+    order?: string;
+    skip?: number;
+    sortBy?: string;
+    sources?: Array<Condition>;
+    start?: string;
+    statuses?: Array<string>;
+    workloadNames?: Array<string>;
+};
+
+export type PodsResponse = {
+    pods?: Array<PodResponse>;
+    totalCount?: number;
+};
+
+export type PodsStatusOverTimeRequestParams = {
+    bucketResolution?: string;
+    end?: string;
+    namespaces?: Array<string>;
+    sources?: Array<Condition>;
+    start?: string;
+    workloads?: Array<string>;
 };
 
 /**
@@ -9068,6 +10509,19 @@ export type ProfilingStackCounts = {
     total?: number;
 };
 
+export type PromQlRequest = {
+    conditions?: Array<Condition>;
+    end?: string;
+    filters?: string;
+    pipeline?: PromqlPipeline;
+    start?: string;
+    subPipelines?: KnownPipelines;
+};
+
+export type PromQlResponse = {
+    promql?: string;
+};
+
 /**
  * PromqlFunction represents a function call in a PromQL query.
  */
@@ -9088,6 +10542,10 @@ export type PromqlPipeline = {
      */
     metric?: string;
     template?: string;
+};
+
+export type Properties = {
+    [key: string]: unknown;
 };
 
 export type ProtocolType = string;
@@ -9125,6 +10583,19 @@ export type ProviderStateResponse = {
     provider?: string;
 };
 
+export type PvcResourceMetric = {
+    resource?: string;
+    velocities?: Array<MetricVelocityWithLabels>;
+};
+
+export type PvcsResourceUsageRequest = {
+    bucketResolution?: string;
+    conditions?: Array<Condition>;
+    end?: string;
+    sources?: Array<Condition>;
+    start?: string;
+};
+
 /**
  * QueriesSummary holds query-level statistics for the unified summary.
  */
@@ -9136,6 +10607,22 @@ export type QueriesSummary = {
     passed?: number;
     passed_pct?: number;
     total?: number;
+};
+
+export type QueryRangeRequest = {
+    conditions?: Array<Condition>;
+    end?: string;
+    filters?: string;
+    pipeline?: PromqlPipeline;
+    promql?: string;
+    start?: string;
+    step?: string;
+    subPipelines?: KnownPipelines;
+};
+
+export type QueryRangeResponse = {
+    promql?: string;
+    velocities?: Array<MetricVelocityWithLabels>;
 };
 
 /**
@@ -9258,6 +10745,8 @@ export type ReducerModel = {
     type: 'last' | 'min' | 'max' | 'mean' | 'sum' | 'count' | 'math';
 };
 
+export type ReducerType = string;
+
 export type RelabelConfig = {
     addLabel?: {
         [key: string]: string;
@@ -9296,6 +10785,34 @@ export type RemoveMemberRequest = {
  */
 export type RenotificationDuration = unknown;
 
+export type ReplicaSet = {
+    cluster?: string;
+    conditions?: Array<K8sNodeCondition>;
+    creationTime?: string;
+    current?: number;
+    desired?: number;
+    env?: string;
+    id?: string;
+    name?: string;
+    namespace?: string;
+    ready?: number;
+    resourceVersion?: string;
+    warnings?: Array<Warning>;
+    workloadName?: string;
+};
+
+export type ReplicaSetsListParams = {
+    clusters?: Array<string>;
+    end?: string;
+    namespaces?: Array<string>;
+    sources?: Array<Condition>;
+    start?: string;
+};
+
+export type ReplicaSetsListResponse = {
+    replicaSets?: Array<ReplicaSet>;
+};
+
 /**
  * Request Check request configuration. Only one field should be set based on the check kind.
  */
@@ -9333,6 +10850,19 @@ export type ResolvedIntegration = {
     paused: boolean;
 };
 
+export type ResourcesRequestsMetric = {
+    status?: string;
+    velocities?: Array<MetricVelocityWithLabels>;
+};
+
+export type ResourcesRequestsRequest = {
+    bucketResolution?: string;
+    conditions?: Array<Condition>;
+    end?: string;
+    sources?: Array<Condition>;
+    start?: string;
+};
+
 export type RetractFindingRequest = {
     reason: string;
 };
@@ -9367,6 +10897,11 @@ export type RoleMap = {
 export type Rollup = {
     function?: string;
     time?: Duration;
+};
+
+export type RootSpanDetailsRequest = {
+    time?: string;
+    traceId?: string;
 };
 
 /**
@@ -9750,6 +11285,14 @@ export type SearchResponse = {
      * List of notification routes that match the monitor attributes
      */
     matchingRoutes?: Array<MatchingRoute>;
+};
+
+/**
+ * SearchSettings are one backend's search behavior options.
+ */
+export type SearchSettings = {
+    groupedRowChecks?: GroupedRowChecksSettings;
+    unifiedFreeText?: UnifiedFreeTextSettings;
 };
 
 /**
@@ -10546,6 +12089,34 @@ export type SslRequest = {
  */
 export type SslRequestKind = string;
 
+export type StatefulSet = {
+    available?: number;
+    cluster?: string;
+    conditions?: Array<K8sNodeCondition>;
+    creationTime?: string;
+    desired?: number;
+    env?: string;
+    id?: string;
+    name?: string;
+    namespace?: string;
+    ready?: number;
+    resourceVersion?: string;
+    warnings?: Array<Warning>;
+    workloadName?: string;
+};
+
+export type StatefulSetsListRequest = {
+    clusters?: Array<string>;
+    end?: string;
+    namespaces?: Array<string>;
+    sources?: Array<Condition>;
+    start?: string;
+};
+
+export type StatefulSetsListResponse = {
+    statefulSets?: Array<StatefulSet>;
+};
+
 export type StatsRequest = {
     configId?: string;
     end?: string;
@@ -10589,6 +12160,12 @@ export type StorageManagementPolicyResponse = {
 export type StreamResponseBase = {
     done?: boolean;
     error?: string;
+};
+
+export type StringBool = boolean;
+
+export type StringMap = {
+    [key: string]: string;
 };
 
 export type StringOrStringSlice = Array<string>;
@@ -10681,6 +12258,37 @@ export type SuggestionReason = {
     code?: string;
     detail?: string;
     weight?: number;
+};
+
+/**
+ * SummaryFiltersRequest: the embedded Filters.Conditions is deprecated here;
+ *
+ * send the search as gcQL in Query. Monitors-v2 backends ignore conditions.
+ */
+export type SummaryFiltersRequest = {
+    conditions?: Array<Condition>;
+    end?: string;
+    group?: Group;
+    query?: string;
+    required?: Array<Column>;
+    sources?: Array<Condition>;
+    start?: string;
+};
+
+export type SummaryQueryRequest = {
+    /**
+     * Deprecated: send the search as gcQL in Query. Monitors-v2 backends
+     * ignore conditions.
+     */
+    conditions?: Array<Condition>;
+    end?: string;
+    limit?: number;
+    order?: string;
+    query?: string;
+    skip?: number;
+    sortBy?: string;
+    sources?: Array<Condition>;
+    start?: string;
 };
 
 /**
@@ -10857,6 +12465,13 @@ export type TailDataSetBreakdown = {
     traces?: number;
 };
 
+export type Taint = {
+    effect?: string;
+    key?: string;
+    operator?: string;
+    value?: string;
+};
+
 /**
  * +enum
  */
@@ -10923,6 +12538,19 @@ export type TenantInfo = {
     UUID?: string;
 };
 
+export type TenantInfoV2 = {
+    ApprovedDomains?: Array<string>;
+    AutoJoin?: boolean;
+    GrafanaEnabled?: boolean;
+    GrafanaOrgID?: string;
+    IsPublic?: boolean;
+    Joined?: boolean;
+    OrgName?: string;
+    Pending?: boolean;
+    TenantName?: string;
+    UUID?: string;
+};
+
 export type TenantInvestigationsSettingsResponse = {
     /**
      * Whether the organization uses Investigations. Off until an authorized user turns it on.
@@ -10938,6 +12566,11 @@ export type TenantResponse = {
     Subscription?: string;
     TenantName?: string;
     Used?: number;
+};
+
+export type TenantsResponse = {
+    IsPersonalOrg?: boolean;
+    Tenants?: Array<TenantInfoV2>;
 };
 
 /**
@@ -11348,6 +12981,45 @@ export type TraceDetailsItem = {
     workload?: string;
 };
 
+export type TraceDetailsItemV1 = {
+    client?: string;
+    clientNamespace?: string;
+    cluster?: string;
+    containerName?: string;
+    enrichedFields?: Array<string>;
+    env?: string;
+    isCrossAz?: boolean;
+    isEncrypted?: boolean;
+    isExternal?: boolean;
+    isPii?: boolean;
+    latency?: number;
+    namespace?: string;
+    nodeName?: string;
+    operationName?: string;
+    partnerIsExternal?: boolean;
+    partnerNamespace?: string;
+    partnerWorkload?: string;
+    perspectiveEntityResourceId?: string;
+    podName?: string;
+    podUid?: string;
+    request?: TraceDetailsRequestInfoV1;
+    resource?: string;
+    resourceId?: string;
+    response?: TraceDetailsResponseInfoV1;
+    role?: string;
+    server?: string;
+    serverNamespace?: string;
+    source?: string;
+    spanId?: string;
+    spanName?: string;
+    spanType?: ProtocolType;
+    status?: string;
+    statusCode?: string;
+    time?: string;
+    traceId?: string;
+    workload?: string;
+};
+
 export type TraceDetailsRequest = {
     end?: string;
     group?: Group;
@@ -11364,6 +13036,14 @@ export type TraceDetailsRequestInfo = {
     queryParams?: string;
 };
 
+export type TraceDetailsRequestInfoV1 = {
+    body?: string;
+    bodySizeBytes?: number;
+    headers?: string;
+    isTruncated?: boolean;
+    queryParams?: string;
+};
+
 export type TraceDetailsResponse = {
     details?: TraceDetailsItem;
 };
@@ -11373,6 +13053,17 @@ export type TraceDetailsResponseInfo = {
     bodySizeBytes?: number;
     headers?: string;
     isTruncated?: boolean;
+};
+
+export type TraceDetailsResponseInfoV1 = {
+    body?: string;
+    bodySizeBytes?: number;
+    headers?: string;
+    isTruncated?: boolean;
+};
+
+export type TraceDetailsResponseV1 = {
+    details?: TraceDetailsItemV1;
 };
 
 export type TraceGraphEdge = {
@@ -11588,7 +13279,6 @@ export type TracesSearchRequest = {
      * Extra filters to apply on the traces
      */
     filters?: string;
-    pipeline?: SqlPipeline;
     /**
      * GCQL Query to filter traces
      */
@@ -11621,7 +13311,6 @@ export type TracesSearchTimeSeriesRequest = {
      * Extra filters to apply on the traces
      */
     filters?: string;
-    pipeline?: SqlPipeline;
     /**
      * GCQL Query to filter traces
      */
@@ -11702,6 +13391,8 @@ export type Trigger = {
      */
     type?: string;
 };
+
+export type TriggerOp = string;
 
 /**
  * UdpRequest defines model for UdpRequest.
@@ -11806,6 +13497,16 @@ export type UnfurlTraceSummary = {
      */
     statusCode?: string;
     traceId?: string;
+};
+
+/**
+ * UnifiedFreeTextSettings widens each signal's free-text search to its string_attributes
+ * and string_tags values. It takes effect only where the signal's text indexes cover the
+ * query range.
+ */
+export type UnifiedFreeTextSettings = {
+    logs?: boolean;
+    traces?: boolean;
 };
 
 /**
@@ -12019,6 +13720,14 @@ export type UpdateMonitorRequest = {
      * Whether the monitor is provisioned by IaC. Omitted keeps the stored value.
      */
     isProvisioned?: boolean;
+};
+
+export type UpdateMonitorV2Request = {
+    /**
+     * Whether the monitor is provisioned by IaC. Omitted keeps the stored value.
+     */
+    isProvisioned?: boolean;
+    spec?: V2MonitorSpec;
 };
 
 export type UpdateNotificationRouteRequest = {
@@ -12732,6 +14441,17 @@ export type View = {
     viewType?: string;
 };
 
+export type ViewResponse = {
+    [key: string]: Array<MetricVelocityWithLabels>;
+};
+
+export type Warning = {
+    message?: string;
+    name?: string;
+    reason?: string;
+    type?: string;
+};
+
 /**
  * WarningSeverity grades how serious a conversion warning is. It is not a
  * monitor severity.
@@ -13294,6 +15014,10 @@ export type PolicyWritable = {
  * PolicyWithEntityCount includes the policy details along with the count of entities it's applied to.
  */
 export type PolicyWithEntityCountWritable = PolicyWritable;
+
+export type PropertiesWritable = {
+    [key: string]: unknown;
+};
 
 export type UpdateMappingsRequestWritable = {
     config: MappingConfigWritable;
