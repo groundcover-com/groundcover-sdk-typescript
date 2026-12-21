@@ -3128,6 +3128,18 @@ export type CreateFindingRequest = {
 
 export type CreateIngestionKeyRequest = {
     /**
+     * Limits the key to the remote configuration of this cluster, as the sensor reports its name. A client that uses
+     * the key for another cluster is refused. Leave it out to allow every cluster. Only for keys with remote
+     * configuration.
+     */
+    cluster?: string;
+    /**
+     * Limits the key to the remote configuration of this env, as the sensor reports its name. An empty env is the env
+     * of a cluster installed without one. A client that uses the key for another env is refused. Leave it out to allow
+     * every env, including other envs whose clusters have the same name. Only for keys with remote configuration.
+     */
+    env?: string | null;
+    /**
      * The desired name for the ingestion key.
      */
     name: string;
@@ -5974,7 +5986,15 @@ export type IncidentIoDataResponse = {
 };
 
 export type IngestionKeyResult = {
+    /**
+     * The cluster the key is limited to. Absent when the key works for every cluster.
+     */
+    cluster?: string;
     createdBy?: string;
+    /**
+     * The env the key is limited to, which may be empty. Absent when the key works for every env.
+     */
+    env?: string | null;
     id?: string;
     key?: string;
     name?: string;
@@ -11409,7 +11429,7 @@ export type SearchValuesRequest = {
     /**
      * Type of the search values
      */
-    type: 'logs' | 'traces' | 'events' | 'issues' | 'entities' | 'apm' | 'ingestion_measurements' | 'dbm_measurements_statement' | 'monitors' | 'aws_cur' | 'dashboards' | 'profiling_samples' | 'rum_events' | 'rum_sessions' | 'autonomous_infra' | 'ci';
+    type: 'logs' | 'traces' | 'events' | 'issues' | 'entities' | 'apm' | 'ingestion_measurements' | 'dbm_measurements_statement' | 'monitors' | 'aws_cur' | 'dashboards' | 'profiling_samples' | 'rum_events' | 'rum_sessions' | 'autonomous_infra' | 'ci' | 'ai_goals';
 };
 
 export type SearchValuesRequestV2 = {
