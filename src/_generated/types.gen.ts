@@ -27,6 +27,20 @@ export type AiCategoryCommand = {
     targetCategoryId?: string;
 };
 
+/**
+ * AIObservabilitySampling controls new conversations in basis points (10000 = 100%).
+ */
+export type AiObservabilitySampling = {
+    conversationRateBps: number;
+};
+
+/**
+ * AIObservabilitySamplingUpdate requires a rate so an empty object cannot silently disable sampling.
+ */
+export type AiObservabilitySamplingUpdate = {
+    conversationRateBps: number;
+};
+
 export type ApiKeyResponse = {
     apikey?: string;
 };
@@ -4340,7 +4354,7 @@ export type EvalCatalog = {
  */
 export type EvalCatalogField = {
     /**
-     * ConfigurationEpoch changes each time the Eval's configuration changes.
+     * ConfigurationEpoch changes when the Eval is enabled or disabled. Sampling changes preserve it.
      */
     configurationEpoch?: number;
     /**
@@ -4395,6 +4409,13 @@ export type EvalCatalogField = {
      * enum EvalEnum
      */
     type: 'boolean' | 'text' | 'integer' | 'float' | 'enum';
+};
+
+/**
+ * EvalSampling is the automatic Eval rate in basis points (10000 = 100%).
+ */
+export type EvalSampling = {
+    samplingRateBps: number;
 };
 
 /**
@@ -12545,6 +12566,7 @@ export type TemplateWidget = {
 };
 
 export type TenantAiSettingsResponse = {
+    aiObservabilitySampling?: AiObservabilitySampling;
     allowAIFeatures?: boolean;
     backendName?: string;
     customerAIFeaturesOptOut?: boolean;
@@ -13887,6 +13909,7 @@ export type UpdateSilenceRequest = {
  * UpdateTenantAISettingsRequest changes the backend's AI settings. At least one field must be set; an omitted field keeps the stored value.
  */
 export type UpdateTenantAiSettingsRequest = {
+    aiObservabilitySampling?: AiObservabilitySamplingUpdate;
     /**
      * Opts the backend out of AI features; omitted keeps the stored value.
      */
