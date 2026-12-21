@@ -1173,6 +1173,38 @@ export type AttachInvestigationSyncTargetRequest = {
 };
 
 /**
+ * PutWorkloadsConfigByQueryRequest sets AutoInfra on every workload a filter matches now.
+ */
+export type AutoInfraPutWorkloadsConfigByQueryRequest = {
+    /**
+     * Whether Autonomous Infrastructure manages the matched workloads' resources.
+     */
+    enabled: boolean;
+    /**
+     * gcQL filter over `_from autonomous_infra`, with no pipes: the AutoInfra table's filter. `*` matches every workload.
+     */
+    query: string;
+};
+
+/**
+ * PutWorkloadsConfigByQueryResponse counts the workloads the filter matched, by what happened to each.
+ */
+export type AutoInfraPutWorkloadsConfigByQueryResponse = {
+    /**
+     * Workloads whose setting changed.
+     */
+    changed?: number;
+    /**
+     * Workloads left off when enabling, because their cluster runs no mutator yet.
+     */
+    unavailable?: number;
+    /**
+     * Workloads that already had the requested setting.
+     */
+    unchanged?: number;
+};
+
+/**
  * PutWorkloadsConfigRequest sets AutoInfra on a batch of workloads.
  */
 export type AutoInfraPutWorkloadsConfigRequest = {
@@ -12006,6 +12038,7 @@ export type SpanRecord = {
     gc_metadata?: {
         [key: string]: string;
     };
+    http_path?: string;
     is_pii?: boolean;
     kind?: string;
     namespace?: string;
@@ -12018,6 +12051,8 @@ export type SpanRecord = {
     request_headers?: {
         [key: string]: unknown;
     };
+    resource?: string;
+    resource_name?: string;
     response_body?: string;
     response_headers?: {
         [key: string]: unknown;
