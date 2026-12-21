@@ -160,6 +160,35 @@ export type AgentCustomInstructionsRequest = {
     instructions: string;
 };
 
+export type AgentDecisionModelProviderConfig = {
+    enabled: boolean;
+    isSecretRefSet: boolean;
+    /**
+     * Null until a provider is configured.
+     */
+    provider: 'typesafe' | 'openai';
+    version: number;
+};
+
+export type AgentDecisionModelProviderConfigRequest = {
+    /**
+     * Disabling decision models keeps the saved provider and key.
+     */
+    enabled: boolean;
+    /**
+     * Version returned by GET, including on retries. Zero before the first save.
+     */
+    expectedVersion: number;
+    /**
+     * Required when enabling decision models.
+     */
+    provider?: 'typesafe' | 'openai';
+    /**
+     * Fleet Manager key reference required on first enable or provider change.
+     */
+    secretRef?: string;
+};
+
 export type AgentDiscoverModelsRequest = {
     /**
      * Sensitive credential used only for discovery; never persisted.
@@ -5465,6 +5494,39 @@ export type GoalAgent = {
 };
 
 /**
+ * goalAssignedActivity is one activity segment that belongs to the goal.
+ */
+export type GoalAssignedActivity = {
+    /**
+     * Segments split from one invocation keep that invocation's ID.
+     */
+    invocationId?: string;
+    segmentId: string;
+    sourceRefs: Array<GoalSourceRef>;
+};
+
+/**
+ * goalAssignedTurn is one message of the conversation that belongs to the goal.
+ */
+export type GoalAssignedTurn = {
+    sourceRefs: Array<GoalSourceRef>;
+    turnId: string;
+};
+
+export type GoalAssignmentPage = {
+    activities: Array<GoalAssignedActivity>;
+    page: number;
+    turns: Array<GoalAssignedTurn>;
+};
+
+/**
+ * goalAssignments is a goal's assignment pages, in page order.
+ */
+export type GoalAssignments = {
+    pages: Array<GoalAssignmentPage>;
+};
+
+/**
  * GoalDrilldown holds the filters the UI runs when a row's subject or blocker
  * is opened.
  */
@@ -5642,6 +5704,42 @@ export type GoalRow = {
 };
 
 /**
+ * goalSourceRef is one recorded position that supports an assigned item.
+ */
+export type GoalSourceRef = {
+    contentHash: string;
+    /**
+     * From and To bound a part of the span as [from, to). Absent when the
+     * reference covers the whole span.
+     */
+    from?: string;
+    /**
+     * The GUID of the recorded copy of the span: a 64-bit number, as text.
+     */
+    guid: string;
+    /**
+     * The message's index in the recorded attribute.
+     */
+    messageIndex?: number;
+    /**
+     * The part's index in the recorded message.
+     */
+    partIndex?: number;
+    /**
+     * The span's start time.
+     */
+    recordedTimestamp: string;
+    /**
+     * The span attribute that holds the message: gen_ai.input.messages,
+     * gen_ai.output.messages or gen_ai.system_instructions.
+     */
+    sourceAttribute?: string;
+    spanId: string;
+    to?: string;
+    traceId: string;
+};
+
+/**
  * goalSpan is the first span the goal was found in.
  */
 export type GoalSpan = {
@@ -5765,7 +5863,7 @@ export type GoalsErrorBody = {
      * Trace ID of the request.
      */
     trace_id?: string;
-    type?: 'span_unavailable' | 'unavailable' | 'cursor_expired' | 'cursor_invalid';
+    type?: 'goal_not_found' | 'span_unavailable' | 'unavailable' | 'cursor_expired' | 'cursor_invalid';
 };
 
 /**
