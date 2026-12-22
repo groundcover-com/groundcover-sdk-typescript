@@ -28,6 +28,22 @@ export type AiCategoryCommand = {
 };
 
 /**
+ * AIObservabilityModel selects a provider and model for background inference. Two empty IDs enable automatic selection.
+ */
+export type AiObservabilityModel = {
+    modelId: string;
+    providerId: string;
+};
+
+/**
+ * AIObservabilityModelUpdate requires both IDs. Send two empty strings to restore automatic selection.
+ */
+export type AiObservabilityModelUpdate = {
+    modelId: string;
+    providerId: string;
+};
+
+/**
  * AIObservabilitySampling controls new conversations in basis points (10000 = 100%).
  */
 export type AiObservabilitySampling = {
@@ -224,6 +240,10 @@ export type AgentDiscoveredModels = {
  * endpoints. It never exposes the secret ref or the key.
  */
 export type AgentLlmProviderConfig = {
+    /**
+     * Enabled small model on the primary connection for automatic background inference.
+     */
+    backgroundModelId?: string;
     /**
      * Provider-compatible endpoint base URL, if configured.
      */
@@ -12684,6 +12704,7 @@ export type TemplateWidget = {
 };
 
 export type TenantAiSettingsResponse = {
+    aiObservabilityModel?: AiObservabilityModel;
     aiObservabilitySampling?: AiObservabilitySampling;
     allowAIFeatures?: boolean;
     backendName?: string;
@@ -14027,6 +14048,7 @@ export type UpdateSilenceRequest = {
  * UpdateTenantAISettingsRequest changes the backend's AI settings. At least one field must be set; an omitted field keeps the stored value.
  */
 export type UpdateTenantAiSettingsRequest = {
+    aiObservabilityModel?: AiObservabilityModelUpdate;
     aiObservabilitySampling?: AiObservabilitySamplingUpdate;
     /**
      * Opts the backend out of AI features; omitted keeps the stored value.
