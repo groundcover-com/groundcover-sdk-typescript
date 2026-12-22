@@ -5947,10 +5947,14 @@ export type GoalsSearchRequest = {
      */
     limit?: number;
     /**
-     * Query is a gcQL filter; pipes are not supported yet. Free text searches the goal title as the other search routes do: each word matches a whole word of the title and a quoted phrase must also appear in it, ignoring case; title is also a filter field, where title:"..." is an exact match and title:*word* a case-insensitive LIKE. Each other term names a known field (a goal field, a short judgment field such as outcome, or <evalKey>.<fieldKey>).
+     * Query is a gcQL filter with no pipes, except on a backend that advertises goals-write-once (last paragraph). Free text searches the goal title as the other search routes do: each word matches a whole word of the title and a quoted phrase must also appear in it, ignoring case; title is also a filter field, where title:"..." is an exact match and title:*word* a case-insensitive LIKE. Each other term names a known field (a goal field, a short judgment field such as outcome, or <evalKey>.<fieldKey>).
      * A value of an enum or boolean Eval field must be one of its options.
      * The goal time field is timestamp; _time is not accepted.
      * The request window is [start, end): end is exclusive.
+     *
+     * On a backend that advertises goals-write-once, Query is instead a whole gcQL query, pipes included, on the
+     * domain ai_goals, or on ai_eval_results with _from. limit, cursor, sort and evalFields are then not accepted:
+     * the query says them (| limit, | offset, | sort, | fields).
      */
     query?: string;
     /**
@@ -5960,6 +5964,8 @@ export type GoalsSearchRequest = {
     sort?: 'timestamp_desc';
     /**
      * Page-level conditions, ANDed with query; same fields and rules as query.
+     * On a backend that advertises goals-write-once they narrow every read of ai_goals and ai_eval_results,
+     * and name a field both hold, such as cluster or env.
      */
     sources?: Array<Condition>;
     /**
