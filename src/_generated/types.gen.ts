@@ -1684,6 +1684,7 @@ export type CiJob = {
  */
 export type CiRun = {
     _time: string;
+    'cicd.commit.author.name'?: string;
     'cicd.level'?: string;
     'cicd.pipeline.run.attempt': string;
     'cicd.pipeline.run.created_at'?: string;
@@ -1700,8 +1701,10 @@ export type CiRun = {
     span_id: string;
     span_name?: string;
     trace_id: string;
+    'vcs.change.id'?: string;
     'vcs.ref.base.name'?: string;
     'vcs.ref.head.name': string;
+    'vcs.ref.head.revision'?: string;
     workload: string;
 };
 
@@ -1739,6 +1742,42 @@ export type CiStep = {
 };
 
 /**
+ * CITest is a test case span from a job's test report.
+ */
+export type CiTest = {
+    _time: string;
+    'cicd.level'?: string;
+    'cicd.pipeline.task.name'?: string;
+    'cicd.test.classname'?: string;
+    /**
+     * Whether the framework aborted the test before it ran, as Go's -failfast does.
+     */
+    'cicd.test.collateral'?: string;
+    'cicd.test.failure.message'?: string;
+    /**
+     * Whether the test has no subtests of its own.
+     */
+    'cicd.test.leaf'?: string;
+    'cicd.test.status'?: string;
+    duration_seconds: number;
+    instance?: string;
+    namespace?: string;
+    parent_id?: string;
+    return_code: string;
+    source: string;
+    span_id: string;
+    span_name?: string;
+    /**
+     * The test's class and its own name: the test's identity.
+     */
+    'test.case.name': string;
+    'test.suite.name'?: string;
+    trace_id: string;
+    'vcs.ref.head.name'?: string;
+    workload?: string;
+};
+
+/**
  * CITestReport contains the test counts exported for one report within a job.
  */
 export type CiTestReport = {
@@ -1754,6 +1793,33 @@ export type CiTestReport = {
     span_id: string;
     span_name?: string;
     trace_id: string;
+};
+
+/**
+ * CITestStats is one test's executions in one job over a time range.
+ */
+export type CiTestStats = {
+    'cicd.pipeline.task.name'?: string;
+    'cicd.test.classname'?: string;
+    /**
+     * Null when no execution that ran has a duration.
+     */
+    duration_avg: number | null;
+    /**
+     * 0, not null, when no execution that ran has a duration: tell that case by a null duration_avg.
+     */
+    duration_max: number | null;
+    /**
+     * Executions that ran: skipped ones never started.
+     */
+    executions: number;
+    /**
+     * Executions that failed or timed out.
+     */
+    failed: number;
+    succeeded: number;
+    'test.case.name': string;
+    'test.suite.name'?: string;
 };
 
 export type CardinalityEnriched = {
