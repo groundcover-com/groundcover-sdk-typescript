@@ -57,10 +57,6 @@ export type AiObservabilitySamplingUpdate = {
     conversationRateBps: number;
 };
 
-export type ApiKeyResponse = {
-    apikey?: string;
-};
-
 export type Activation = {
     activeRevision: string;
     error?: string;
