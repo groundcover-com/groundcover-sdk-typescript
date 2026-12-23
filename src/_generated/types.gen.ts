@@ -117,9 +117,12 @@ export type Address = {
  * AdvancedDataScope defines fine-grained data scoping rules.
  */
 export type AdvancedDataScope = {
+    cloudCost?: Group;
+    dbm?: Group;
     events?: Group;
     logs?: Group;
     metrics?: Group;
+    monitors?: Group;
     rum?: Group;
     traces?: Group;
     workloads?: Group;
