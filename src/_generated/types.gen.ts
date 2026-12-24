@@ -1795,7 +1795,7 @@ export type CiTestReport = {
 };
 
 /**
- * CITestStats is one test's executions in one job over a time range.
+ * CITestStats is one test's executions in one job of one repository over a time range.
  */
 export type CiTestStats = {
     'cicd.pipeline.task.name'?: string;
@@ -1816,6 +1816,11 @@ export type CiTestStats = {
      * Executions that failed or timed out.
      */
     failed: number;
+    namespace?: string;
+    /**
+     * Empty when none of the executions was reported with an owner.
+     */
+    owner?: string;
     succeeded: number;
     'test.case.name': string;
     'test.suite.name'?: string;
@@ -2721,7 +2726,7 @@ export type ConnectorDataRequest = {
  */
 export type ConnectorEnableResponse = {
     /**
-     * Provider-specific connector metadata. Install responses can include provider setup data such as manifest_json and manifest_url.
+     * Provider-specific connector metadata. Install responses can include provider setup data such as manifest_json and manifest_url. Slack org connectors include variant (standard or gov).
      */
     data?: {
         [key: string]: unknown;
@@ -2806,6 +2811,12 @@ export type ConnectorManifestResponse = {
      * URL that opens the provider app creation flow.
      */
     manifest_url: string;
+    /**
+     * The provider instance the template was built for: the requested `variant`, or the deployment
+     * default when the request omits it. Slack: `standard` or `gov`. Absent for providers without
+     * variants.
+     */
+    variant?: 'standard' | 'gov';
 };
 
 /**
@@ -10050,7 +10061,8 @@ export type OrderedReasons = Array<ReasonEntry>;
  *
  * For Slack, `name` may be set at the top level and `data` may include
  * `client_secret`, `app_token` and/or `manifest_json` (the Slack app manifest
- * to save; omit it to keep the saved one). For MCP, `data` carries OAuth client
+ * to save; omit it to keep the saved one). The Slack `variant` is fixed at install
+ * and rejected here. For MCP, `data` carries OAuth client
  * fields only. Omitted `data` is treated as an empty object.
  */
 export type OrgConnectorUpdateRequest = {
