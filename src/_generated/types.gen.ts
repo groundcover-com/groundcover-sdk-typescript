@@ -8617,6 +8617,11 @@ export type MemberWithRoleResponse = {
     RoleType?: string;
 };
 
+export type MessageResponse = {
+    error?: string;
+    message?: string;
+};
+
 export type MessagingApiEntity = {
     name?: string;
     namespace?: string;
@@ -9453,6 +9458,11 @@ export type MonitorVariable = {
     search?: VariableSearch;
     storage?: string;
 };
+
+/**
+ * MonitorYaml is one monitor definition in YAML.
+ */
+export type MonitorYaml = string;
 
 export type MonitorsCatalogItem = {
     catalogId?: string;
@@ -17541,9 +17551,9 @@ export type GetMonitorError = GetMonitorErrors[keyof GetMonitorErrors];
 
 export type GetMonitorResponses = {
     /**
-     * MonitorYamlResponse defines the response structure for getting a monitor's YAML.
+     * MonitorYamlResponse is the monitor definition as a YAML document.
      */
-    200: Array<number>;
+    200: MonitorYaml;
 };
 
 export type GetMonitorResponse = GetMonitorResponses[keyof GetMonitorResponses];
