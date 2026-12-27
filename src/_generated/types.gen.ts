@@ -5220,6 +5220,7 @@ export type Finding = {
     subject?: Subject;
     suggestions?: Array<Suggestion>;
     values_used?: Array<string>;
+    via_variable?: string;
     widget_id?: string;
     widget_title?: string;
 };
