@@ -1836,6 +1836,37 @@ export type CardinalityEnriched = {
     value?: number;
 };
 
+export type CardinalityGraphRequest = {
+    /**
+     * Conditions on the series. Ignored when gcqlFilter is set.
+     */
+    conditions?: Array<Condition>;
+    /**
+     * End of the time range. Must not be before start.
+     */
+    end: string;
+    /**
+     * Case-insensitive text the metric name contains. Ignored when gcqlFilter is set.
+     */
+    filter?: string;
+    /**
+     * A gcQL filter on the series.
+     */
+    gcqlFilter?: string;
+    sources?: Array<Condition>;
+    /**
+     * Start of the time range, rounded down to a three-hour bucket.
+     */
+    start: string;
+};
+
+export type CardinalityGraphResponse = {
+    /**
+     * One sample per three-hour bucket that has series, oldest first. Null when no bucket has any.
+     */
+    velocity: Array<SamplePair> | null;
+};
+
 export type CardinalityRequest = {
     end?: string;
     filter?: string;
@@ -4009,14 +4040,14 @@ export type DashboardFiltersRequest = {
      */
     query?: string;
     /**
-     * Optional list of facet keys (owner, tags, source, favorites) that must
+     * Facet keys (owner, tags, source, favorites), at least one, that must
      * appear in the response even when the filtered set produces no values for them — each such
      * key comes back as an empty list instead of being omitted from the map. This
      * only guarantees presence: every facet is computed regardless of what is listed
      * here. Keys outside the supported facet set are rejected with a 400 rather than
      * ignored.
      */
-    required?: Array<Column>;
+    required: Array<Column>;
     /**
      * Deprecated: accepted (any value, unvalidated) and ignored — same contract as
      * req.Sources on the type=monitors search path. Filter by source with the gcQL
@@ -5985,10 +6016,10 @@ export type GoalsFiltersRequest = {
      */
     query?: string;
     /**
-     * Required lists the fields to count, at most 20; only key is read. A field
+     * Required lists the fields to count, from 1 to 20; only key is read. A field
      * is one that goals/autocomplete suggests without a prefix.
      */
-    required?: Array<Column>;
+    required: Array<Column>;
     /**
      * Page-level conditions, ANDed with query; same fields and rules as query.
      */
@@ -6523,7 +6554,10 @@ export type InstancesFiltersRequest = {
     end?: string;
     group?: Group;
     query?: string;
-    required?: Array<Column>;
+    /**
+     * The columns to list values for, at least one.
+     */
+    required: Array<Column>;
     sources?: Array<Condition>;
     start?: string;
 };
@@ -7382,6 +7416,56 @@ export type LabelSettings = {
     };
 };
 
+export type LabelsCardinalityRequest = {
+    /**
+     * End of the time range. Must not be before start.
+     */
+    end: string;
+    /**
+     * Case-insensitive text the label key contains.
+     */
+    filter?: string;
+    /**
+     * How many sample values to return per label. Must not be zero; more than 10 returns 10.
+     */
+    limitPerKey: number;
+    /**
+     * The exact metric name.
+     */
+    name: string;
+    sources?: Array<Condition>;
+    /**
+     * Start of the time range, rounded down to a day.
+     */
+    start: string;
+};
+
+export type LabelsCardinalityResponse = {
+    /**
+     * The metric's labels, highest cardinality first.
+     */
+    labelsCardinality: Array<LabelsCardinalityResultProcessed>;
+    /**
+     * The requested metric name.
+     */
+    metric: string;
+};
+
+export type LabelsCardinalityResultProcessed = {
+    /**
+     * The approximate number of distinct values.
+     */
+    cardinality: number;
+    /**
+     * The label key.
+     */
+    key: string;
+    /**
+     * Up to limitPerKey of the label's values, in no particular order.
+     */
+    values: Array<string>;
+};
+
 export type LatencyMetricsRequest = {
     bucketResolution?: string;
     conditions?: Array<Condition>;
@@ -7670,7 +7754,10 @@ export type ListApisFiltersRequestParams = {
     conditions?: Array<Condition>;
     end?: string;
     limitPerCategory?: number;
-    required?: Array<Column>;
+    /**
+     * The columns to list values for, at least one.
+     */
+    required: Array<Column>;
     sources?: Array<Condition>;
     start?: string;
 };
@@ -7678,7 +7765,10 @@ export type ListApisFiltersRequestParams = {
 export type ListApisFiltersRequestParamsV2 = {
     conditions?: Array<Condition>;
     end?: string;
-    required?: Array<Column>;
+    /**
+     * The columns to list values for, at least one.
+     */
+    required: Array<Column>;
     sources?: Array<Condition>;
     start?: string;
 };
@@ -8208,7 +8298,10 @@ export type LogsFiltersRequestParams = {
     group?: Group;
     limitPerCategory?: number;
     query?: string;
-    required?: Array<Column>;
+    /**
+     * The columns to list values for, at least one.
+     */
+    required: Array<Column>;
     sources?: Array<Condition>;
     /**
      * Start time of the request range
@@ -12091,7 +12184,10 @@ export type SessionsFiltersRequestParams = {
     category?: 'rum' | 'mobile-rum';
     conditions?: Array<Condition>;
     end?: string;
-    required?: Array<Column>;
+    /**
+     * The columns to list values for, at least one.
+     */
+    required: Array<Column>;
     sources?: Array<Condition>;
     start?: string;
 };
@@ -12557,7 +12653,10 @@ export type SummaryFiltersRequest = {
     end?: string;
     group?: Group;
     query?: string;
-    required?: Array<Column>;
+    /**
+     * The columns to list values for, at least one.
+     */
+    required: Array<Column>;
     sources?: Array<Condition>;
     start?: string;
 };
@@ -13466,7 +13565,10 @@ export type TracesFiltersRequest = {
     group?: Group;
     limitPerCategory?: number;
     query?: string;
-    required?: Array<Column>;
+    /**
+     * The columns to list values for, at least one.
+     */
+    required: Array<Column>;
     sources?: Array<Condition>;
     /**
      * Start time of the request range
