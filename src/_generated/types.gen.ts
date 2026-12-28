@@ -5231,6 +5231,50 @@ export type FindingRetraction = {
     reason?: string;
 };
 
+/**
+ * FlamegraphRequest selects one profile measurement through GCQL pins.
+ */
+export type FlamegraphRequest = {
+    /**
+     * End time of the request range
+     */
+    end: string;
+    /**
+     * JSON array of exact root-to-leaf frame names. The selected frame becomes
+     * the first level beneath root. Omit or pass [] for the full tree.
+     * in: query
+     */
+    focus?: string;
+    /**
+     * Case-sensitive substring matched against any frame in a stack.
+     * in: query
+     */
+    frameFilter?: string;
+    /**
+     * Return leaves first, after applying focus and frameFilter. Sampled-function
+     * totals use all matching stacks, before the caller-detail limit.
+     * in: query
+     */
+    invert?: boolean;
+    /**
+     * Maximum detailed stacks, at most 50000. Omitted on /flamegraph without
+     * focus, frameFilter or invert, the tree folds every matching stack;
+     * otherwise it defaults to 50000. Inverted function totals include all
+     * matching stacks.
+     * in: query
+     */
+    limit?: number;
+    /**
+     * GCQL filter expression pinning workload, profile_type, and sample_type.
+     * in: query
+     */
+    query: string;
+    /**
+     * Start time of the request range
+     */
+    start: string;
+};
+
 export type FormattedEvaluationError = {
     message?: string;
     title?: string;
@@ -10887,6 +10931,27 @@ export type ProfilingStackCounts = {
     total?: number;
 };
 
+/**
+ * TimelineCapture describes one recording and its summed sample value.
+ */
+export type ProfilingTimelineCapture = {
+    container?: string;
+    endNs?: string;
+    id?: string;
+    pod?: string;
+    startNs?: string;
+    unit?: string;
+    value?: number;
+};
+
+/**
+ * TimelineResponse contains the most recent recordings within the window.
+ */
+export type ProfilingTimelineResponse = {
+    captures?: Array<ProfilingTimelineCapture>;
+    truncated?: boolean;
+};
+
 export type PromQlRequest = {
     conditions?: Array<Condition>;
     end?: string;
@@ -11833,6 +11898,54 @@ export type SecretResponse = {
      * The type of the secret
      */
     type?: string;
+};
+
+/**
+ * SelectedFlamegraphRequest selects exact timeline recordings within the usual scoped query.
+ */
+export type SelectedFlamegraphRequest = {
+    /**
+     * Exact IDs returned by the profile timeline. Empty selects no recordings.
+     */
+    captureIds: Array<string>;
+    /**
+     * End time of the request range
+     */
+    end: string;
+    /**
+     * JSON array of exact root-to-leaf frame names. The selected frame becomes
+     * the first level beneath root. Omit or pass [] for the full tree.
+     * in: query
+     */
+    focus?: string;
+    /**
+     * Case-sensitive substring matched against any frame in a stack.
+     * in: query
+     */
+    frameFilter?: string;
+    /**
+     * Return leaves first, after applying focus and frameFilter. Sampled-function
+     * totals use all matching stacks, before the caller-detail limit.
+     * in: query
+     */
+    invert?: boolean;
+    /**
+     * Maximum detailed stacks, at most 50000. Omitted on /flamegraph without
+     * focus, frameFilter or invert, the tree folds every matching stack;
+     * otherwise it defaults to 50000. Inverted function totals include all
+     * matching stacks.
+     * in: query
+     */
+    limit?: number;
+    /**
+     * GCQL filter expression pinning workload, profile_type, and sample_type.
+     * in: query
+     */
+    query: string;
+    /**
+     * Start time of the request range
+     */
+    start: string;
 };
 
 export type Selector = {
@@ -19072,6 +19185,54 @@ export type GetProfilingFlamegraphResponses = {
 };
 
 export type GetProfilingFlamegraphResponse = GetProfilingFlamegraphResponses[keyof GetProfilingFlamegraphResponses];
+
+export type GetSelectedProfilingFlamegraphData = {
+    body: SelectedFlamegraphRequest;
+    path?: never;
+    query?: never;
+    url: '/api/profiling/v1/flamegraph';
+};
+
+export type GetSelectedProfilingFlamegraphErrors = {
+    /**
+     * ErrorResponse defines a common error response structure.
+     */
+    400: {
+        message?: string;
+    };
+    /**
+     * ErrorResponse defines a common error response structure.
+     */
+    404: {
+        message?: string;
+    };
+    /**
+     * ErrorResponse defines a common error response structure.
+     */
+    422: {
+        message?: string;
+    };
+    /**
+     * ErrorResponse defines a common error response structure.
+     */
+    500: {
+        message?: string;
+    };
+    /**
+     * ErrorResponse defines a common error response structure.
+     */
+    504: {
+        message?: string;
+    };
+};
+
+export type GetSelectedProfilingFlamegraphError = GetSelectedProfilingFlamegraphErrors[keyof GetSelectedProfilingFlamegraphErrors];
+
+export type GetSelectedProfilingFlamegraphResponses = {
+    200: ProfilingFlamegraphResponse;
+};
+
+export type GetSelectedProfilingFlamegraphResponse = GetSelectedProfilingFlamegraphResponses[keyof GetSelectedProfilingFlamegraphResponses];
 
 export type GetProfilingFlamegraphDiffData = {
     body?: never;
