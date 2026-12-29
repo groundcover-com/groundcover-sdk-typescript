@@ -3938,6 +3938,12 @@ export type CustomResolveThreshold = {
 };
 
 export type CustomRule = {
+    /**
+     * Optional explanation of the index tier's purpose. It does not affect which data matches the
+     * tier or how long it is kept. On update, omit it to keep the saved description of the rule with
+     * the same name, or send an empty string to clear it.
+     */
+    description?: string | null;
     filters: string;
     name: string;
     retention: string;
