@@ -1679,6 +1679,35 @@ export type CiJob = {
 };
 
 /**
+ * CIJobStats is one job's executions on one runner over a time range, apart from skipped ones.
+ */
+export type CiJobStats = {
+    'cicd.pipeline.task.name': string;
+    'cicd.worker.labels'?: string;
+    /**
+     * Null when no execution has a duration.
+     */
+    duration_avg: number | null;
+    /**
+     * The average duration in the preceding equal-length period, or null if unavailable.
+     */
+    duration_before: number | null;
+    duration_max: number;
+    /**
+     * Executions that failed or timed out.
+     */
+    failed: number;
+    namespace: string;
+    /**
+     * The average wait for a runner; null when the provider reported none.
+     */
+    queue_avg: number | null;
+    runs: number;
+    succeeded: number;
+    workload: string;
+};
+
+/**
  * CIRun is the root span of one workflow run attempt.
  */
 export type CiRun = {
@@ -1824,6 +1853,39 @@ export type CiTestStats = {
     succeeded: number;
     'test.case.name': string;
     'test.suite.name'?: string;
+};
+
+/**
+ * CIWorkflowStats is one workflow's runs over a time range, apart from skipped ones.
+ */
+export type CiWorkflowStats = {
+    branches: number;
+    /**
+     * The median duration in the preceding equal-length period, or null if unavailable.
+     */
+    duration_before: number | null;
+    duration_max: number;
+    /**
+     * Null when no run has a duration.
+     */
+    duration_p50: number | null;
+    /**
+     * Null when no run has a duration.
+     */
+    duration_p95: number | null;
+    /**
+     * Runs that failed or timed out.
+     */
+    failed: number;
+    last_conclusion: string;
+    /**
+     * When the latest run started.
+     */
+    last_run: string;
+    namespace: string;
+    runs: number;
+    succeeded: number;
+    workload: string;
 };
 
 export type CardinalityEnriched = {
