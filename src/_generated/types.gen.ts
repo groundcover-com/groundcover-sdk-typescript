@@ -2932,6 +2932,11 @@ export type ControlledBy = {
     uid?: string;
 };
 
+export type ConversationAnalysisStatus = {
+    phase: 'waiting' | 'analyzing' | 'retrying' | 'failed' | 'complete' | 'unknown';
+    retry_at?: string;
+};
+
 export type ConversionResultItem = {
     conversionWarnings?: Array<ConversionWarning>;
     monitor?: Monitor;
