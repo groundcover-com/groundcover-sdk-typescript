@@ -11049,6 +11049,25 @@ export type ProfilingFlamegraphResponse = {
     unit?: string;
 };
 
+/**
+ * Instance is one place and pod that sent matching profiles. Pod is empty outside Kubernetes.
+ */
+export type ProfilingInstance = {
+    cluster?: string;
+    env?: string;
+    namespace?: string;
+    pod?: string;
+};
+
+/**
+ * InstancesResponse contains the distinct instances within the window. When
+ * truncated, every place still comes before any place's second pod.
+ */
+export type ProfilingInstancesResponse = {
+    instances?: Array<ProfilingInstance>;
+    truncated?: boolean;
+};
+
 export type ProfilingPeriod = {
     end?: string;
     start?: string;
