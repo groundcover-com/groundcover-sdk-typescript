@@ -8341,6 +8341,156 @@ export type LogParseGroupsResponse = {
     logGroupParses?: Array<LogGroupParseResponse>;
 };
 
+export type LogQuota = {
+    createdAt: string;
+    createdBy: string;
+    description: string;
+    enabled: boolean;
+    /**
+     * Fields whose every combination of values gets its own limit.
+     */
+    groupBy: Array<'env' | 'cluster' | 'namespace' | 'workload' | 'level' | 'source'>;
+    id: string;
+    /**
+     * Per interval, in the unit.
+     */
+    limit: number;
+    name: string;
+    notifications: LogQuotaNotifications;
+    /**
+     * The gcQL filters a log matches to count.
+     */
+    query: string;
+    signal: 'logs';
+    unit: 'count' | 'bytes';
+    updatedAt: string;
+    updatedBy: string;
+};
+
+export type LogQuotaGroupStatus = {
+    /**
+     * The value of each field the quota groups by.
+     */
+    group: {
+        [key: string]: string;
+    };
+    limit: number;
+    resetsAt: string;
+    stage: 'warning' | 'limit_reached' | 'blocked';
+    used: number;
+};
+
+export type LogQuotaList = {
+    quotas: Array<LogQuota>;
+};
+
+/**
+ * The delivery fields are left out of a quota that has no monitor.
+ */
+export type LogQuotaNotifications = {
+    blockEnabled: boolean;
+    connectedAppParams?: ConnectedAppParams;
+    connectedApps?: Array<string>;
+    method?: 'notificationRoutes' | 'connectedApps' | 'noNotifications';
+    warningEnabled: boolean;
+    warningPercent: number;
+};
+
+/**
+ * A field left out takes its default.
+ */
+export type LogQuotaNotificationsRequest = {
+    blockEnabled?: boolean;
+    connectedAppParams?: ConnectedAppParams;
+    connectedApps?: Array<string>;
+    method?: 'notificationRoutes' | 'connectedApps' | 'noNotifications';
+    warningEnabled?: boolean;
+    warningPercent?: number;
+};
+
+export type LogQuotaRequest = {
+    description?: string;
+    /**
+     * Left out, a new quota is on and an existing one stays as it is.
+     */
+    enabled?: boolean;
+    groupBy?: Array<'env' | 'cluster' | 'namespace' | 'workload' | 'level' | 'source'>;
+    limit: number;
+    name: string;
+    notifications?: LogQuotaNotificationsRequest;
+    query: string;
+    unit: 'count' | 'bytes';
+};
+
+export type LogQuotaRoute = {
+    destinations: Array<LogQuotaRouteDestination>;
+    id: string;
+    name: string;
+    /**
+     * The alerts the route catches.
+     */
+    stages: Array<'warning' | 'blocked'>;
+};
+
+export type LogQuotaRouteDestination = {
+    appType: string;
+    target: string;
+};
+
+export type LogQuotaRoutesPreview = {
+    routes: Array<LogQuotaRoute>;
+};
+
+export type LogQuotaRoutesPreviewRequest = {
+    groupBy?: Array<'env' | 'cluster' | 'namespace' | 'workload' | 'level' | 'source'>;
+    name: string;
+    notifications?: LogQuotaNotificationsRequest;
+    query?: string;
+};
+
+export type LogQuotaSettings = {
+    /**
+     * What every limit is per: the UTC hour or the UTC day.
+     */
+    interval: 'hour' | 'day';
+    signal: 'logs';
+    updatedAt: string;
+    updatedBy: string;
+    /**
+     * What a change of interval did to the counts.
+     */
+    warning?: string;
+};
+
+export type LogQuotaSettingsRequest = {
+    interval: 'hour' | 'day';
+};
+
+export type LogQuotaStatus = {
+    /**
+     * The groups at their warning or limit, highest first.
+     */
+    groups: Array<LogQuotaGroupStatus>;
+    id: string;
+    /**
+     * The last check couldn't count the quota, so its groups are from an earlier one.
+     */
+    stale: boolean;
+    /**
+     * More groups than the response lists are at their warning or limit.
+     */
+    truncated: boolean;
+    /**
+     * The updatedAt of the quota that was counted.
+     */
+    updatedAt: string;
+};
+
+export type LogQuotasStatus = {
+    checkedAt: string;
+    quotas: Array<LogQuotaStatus>;
+};
+
 export type LogRecord = {
     attributes?: {
         [key: string]: unknown;
